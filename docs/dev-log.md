@@ -1,5 +1,13 @@
 # 开发日志
 
+## 2026-12-23 @una-DmeuY 排序、分类统计与逾期筛选 M1 设计
+
+- 新增 [排序、分类统计与逾期筛选模块设计](m1/system-design/una-dmeuY.md)，记录 `queryEquipment`、`sortEquipment`、`countByCategory` 的数据与状态约定、排序算法、逾期筛选边界和测试映射；公共接口以 [project_api.hpp](../include/equipment/project_api.hpp) 为准。
+- 状态不由 `Equipment` 保存，而是由“该器材 `returnedOn` 为空的借用记录 + 查询日期”推导：无未归还记录为在库，`dueOn < asOf` 为已逾期，`dueOn == asOf` 仍为借出中。`Borrowed` 与 `Overdue` 筛选互斥，逾期筛选复用 `queryEquipment(..., StatusFilter::Overdue, asOf, ...)`。
+- 排序采用单链表归并排序，只重接 `next` 指针，关键字相等时取左段以保持稳定；分类统计用 `std::map` 让类别按字符串升序，`available`、`borrowed`、`overdue` 三列互斥。
+- 对照 [test_reports.cpp](../tests/test_reports.cpp) 的查询、排序、统计三组用例，确认“相同排序值、空结果、到期当天”均有断言；在 MSVC C++17 下运行 `test_reports` 通过 36 项。
+- 相关提交 `3a0b867`（设计稿）；贡献表已更新。
+
 ## 控制台基线复查
 
 - 核对借还模块 [PR #1](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/pull/1)。PR 已关闭，其提交 `19b4108` 与 `main` 上的 `b14257d` 补丁一致。当前控制台基线为 `cbbdbb8`。

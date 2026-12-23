@@ -326,6 +326,34 @@ int main() {
         clear(data);
     }
 
+    /* ---------------- [8] 编号边界与返回值副本 ---------------- */
+    std::cout << "\n[8] 编号边界与历史副本" << std::endl;
+    {
+        ProjectData data;
+        appendEquipment(data, "ABCDEFGHIJKLMNOP", "16 位编号器材", "测试");
+        appendEquipment(data, "1A", "数字开头器材", "测试");
+        appendEquipment(data, "A-1", "带连字符器材", "测试");
+        Result r = borrowEquipment(data, "ABCDEFGHIJKLMNOP", "U 01", "2026-12-01", "2026-12-02");
+        check(r.error == Error::None, "16 位编号、代号内部含空格可以借出", errorName(r.error));
+        r = borrowEquipment(data, "ABCDEFGHIJKLMNOPQ", "U01", "2026-12-01", "2026-12-02");
+        check(r.error == Error::InvalidField, "17 位编号 -> InvalidField", errorName(r.error));
+        r = borrowEquipment(data, "-A1", "U01", "2026-12-01", "2026-12-02");
+        check(r.error == Error::InvalidField, "连字符开头 -> InvalidField", errorName(r.error));
+        r = borrowEquipment(data, "1A", "U01", "2026-12-01", "2026-12-02");
+        check(r.error == Error::None, "数字开头编号可以借出", errorName(r.error));
+        r = borrowEquipment(data, "A-1", "U01", "2026-12-01", "2026-12-02");
+        check(r.error == Error::None, "带连字符编号可以借出", errorName(r.error));
+
+        std::vector<Loan> rows;
+        r = getLoanHistory(data, "ABCDEFGHIJKLMNOP", rows);
+        check(r.error == Error::None && rows.size() == 1, "取回 16 位编号器材的历史");
+        rows[0].returnedOn = "2099-01-01";
+        rows.clear();
+        r = getLoanHistory(data, "ABCDEFGHIJKLMNOP", rows);
+        check(rows.size() == 1 && rows[0].returnedOn.empty(), "历史返回的是副本，改它不影响链表");
+        clear(data);
+    }
+
     std::cout << "\n===== 测试结束：通过 " << g_pass << " 项，失败 " << g_fail
               << " 项 =====" << std::endl;
     return g_fail == 0 ? 0 : 1;

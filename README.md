@@ -41,6 +41,31 @@
 
 最终交付 Windows 可执行程序及所需运行库。编译命令和运行步骤在首个可运行版本完成后补充。
 
+## 编译与运行（控制台版）
+
+需要 C++17 编译器（MinGW g++ 或 MSVC）。用 CMake：
+
+```bash
+cmake -S . -B build
+cmake --build build --config Release
+build/equipment_loan.exe            # 默认打开 data/sample-v1.txt
+build/equipment_loan.exe 其他数据文件.txt
+```
+
+不用 CMake 时，在仓库根目录执行：
+
+```bash
+g++ -std=c++17 -Iinclude src/common.cpp src/inventory.cpp src/storage.cpp src/loans.cpp src/reports.cpp src/main.cpp -o build/equipment_loan.exe
+```
+
+启动后按菜单序号操作：1 加载数据、2 查看台账、3~5 增改删、6 借出、7 归还、8 历史、9 排序、10 分类统计、11 设置查询日期、12 保存、0 退出。
+
+运行测试（仓库根目录）：
+
+```bash
+bash tests/run-tests.sh        # 或 Windows cmd： tests\run-tests.bat
+```
+
 ## 五人初步分工
 
 | 成员 | 开发模块 | 测试与文档 |

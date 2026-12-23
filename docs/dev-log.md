@@ -1,5 +1,15 @@
 # 开发日志
 
+## 2026-12-23 @ElementaryEunectes 其余模块控制台版
+
+其余模块暂未有人提交，按同一份 project_api.hpp 补了 reference 实现，接口原样不动。
+
+- inventory.cpp：新增校验编号、名称、类别后尾插，编号查重返回 DuplicateId；修改只动名称与类别；删除先看有没有借用记录（HasLoanHistory），摘链分删头和删中间/尾。
+- storage.cpp：版本行、区段顺序、字段数、字段值、编号重复、借用引用不存在器材、同一器材多条未归还都按行号报 InvalidFileFormat，缺区段报末行下一行；先读入临时 ProjectData，全部通过才替换当前数据。保存写同目录 .tmp，成功后用 MoveFileExW 替换目标文件。
+- reports.cpp：状态统一由未归还记录和 asOf 推导，dueOn == asOf 仍是借出中；关键字匹配编号或名称，区分大小写；排序用单链表归并排序，键相等取左段保持稳定；分类统计三列互斥、类别升序。
+- main.cpp：控制台菜单。命令解析原来只认一位数字，菜单 11 选不进去，改成最多三位数字后正常；输入统一去首尾空格和 Tab 再交给业务函数。
+- 新增 internal.hpp 放共用的校验与查找，loans.cpp 改成调用它。新增 test_inventory、test_storage、test_reports、test_flow，tests/run-tests.sh 一次跑完，合计 201 项断言通过。
+
 ## 2026-12-22 @ElementaryEunectes 借还模块
 
 按 `docs/m1/data-and-api.md` 与 `include/equipment/project_api.hpp` 实现 `src/loans.cpp`。

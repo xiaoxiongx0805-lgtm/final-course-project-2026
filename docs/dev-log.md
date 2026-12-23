@@ -1,5 +1,12 @@
 # 开发日志
 
+## 控制台基线复查
+
+- 核对借还模块 [PR #1](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/pull/1)。PR 已关闭，其提交 `19b4108` 与 `main` 上的 `b14257d` 补丁一致。当前控制台基线为 `cbbdbb8`。
+- 在 Windows 上用 `g++` 按 C++17 编译控制台程序，并运行 [Windows 测试脚本](../tests/run-tests.bat)。借还、台账、存储、统计和完整流程五组测试全部通过。完整流程组 19 项通过，覆盖加载样例、借出、逾期边界、归还、保存重载和历史查询。
+- 总体设计移到 [xiaoxiongxiong.md](m1/system-design/xiaoxiongxiong.md)，README、数据与接口约定和流程测试注释中的路径同步更新。相关提交 `745d373`、`ab22507`。
+- 当前可复测的版本为控制台版。Qt 界面集成与 Windows 发布包仍待完成。
+
 ## 2026-12-23 @ElementaryEunectes 其余模块控制台版
 
 其余模块暂未有人提交，按同一份 project_api.hpp 补了 reference 实现，接口原样不动。

@@ -1,9 +1,13 @@
 # 小组分工与贡献表
 
-| 成员 | 负责模块 | 产出 |
-|---|---|---|
-| @xiaoxiongx0805-lgtm | 主窗口与菜单、模块集成 | 待本人填写 |
-| @XieShuLeaf | 器材单链表、增删改查 | 待本人填写 |
-| @rstqxq | 文件加载与保存 | 待本人填写 |
-| @ElementaryEunectes | 借用记录单链表、借出、归还、历史查询 | src/loans.cpp、src/common.cpp、tests/test_loans.cpp、tests/cases-loans.md、docs/dev-log.md |
-| 第五位组员 | 排序、统计、逾期筛选 | 待本人填写 |
+按 README 中的五人分工和 `main` 上可核对的提交更新。个人可继续补充自己实际完成的修改和测试，以及对应的提交链接。
+
+| 成员 | 分工 | 已有产出与提交 |
+| --- | --- | --- |
+| @xiaoxiongx0805-lgtm | 主窗口与菜单、输入校验、模块集成 | [总体设计与演示流程](m1/system-design/xiaoxiongxiong.md)由 Codex 协助起草。仓库已有[文件导航](../README.md#文件导航)、[数据与接口约定](m1/data-and-api.md)、[公共头文件](../include/equipment/project_api.hpp)和[联调样例](../data/sample-v1.txt)。相关提交 `8e7dee5`、`3b20a00`、`ab22507`。 |
+| @XieShuLeaf | 器材单链表、编号查重、器材增删改查 | 个人实现或测试记录待补充。 |
+| @rstqxq | 文件加载与保存、坏数据提示 | 个人实现或测试记录待补充。 |
+| @ElementaryEunectes | 借用记录单链表、借出、归还、历史查询 | `b14257d` 提交[借还模块](../src/loans.cpp)、公共函数和借还测试。 `cbbdbb8` 补齐当前控制台版的台账、文件读写、统计、菜单和对应测试。 |
+| @una-DmeuY | 排序、分类统计和逾期筛选 | 个人实现或测试记录待补充。 |
+
+控制台版的实现归属以提交作者为准。后续接手模块的同学可在本表补上自己完成的代码变更、复测结果和对应提交。

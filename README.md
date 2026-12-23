@@ -6,10 +6,10 @@
 
 | 我想查什么 | 去哪里看 |
 | --- | --- |
-| 项目怎么操作，界面和模块怎么安排 | [总体设计与集成方案（小熊熊）](docs/m1/system-design/小熊熊.md) |
+| 项目怎么操作，界面和模块怎么安排 | [总体设计与集成方案（小熊熊）](docs/m1/system-design/xiaoxiongxiong.md) |
 | 器材和借用记录有哪些字段，数据文件怎么读写 | [数据字段与文件格式](docs/m1/data-and-api.md#数据字段) |
 | 各模块怎么调用同一套 C++ 函数 | [函数接口与分工](docs/m1/data-and-api.md#函数接口与分工) · [C++17 公共头文件](include/equipment/project_api.hpp) |
-| 联调时用哪个文件，怎么检查借还和逾期 | [样例数据](data/sample-v1.txt) · [完整流程演示](docs/m1/system-design/小熊熊.md#完整流程演示) |
+| 联调时用哪个文件，怎么检查借还和逾期 | [样例数据](data/sample-v1.txt) · [完整流程演示](docs/m1/system-design/xiaoxiongxiong.md#完整流程演示) |
 | 新增源码、测试或开发日志时放在哪里 | [仓库目录与文件归属](docs/m1/data-and-api.md#仓库目录与文件归属) |
 | 谁负责哪个模块，各阶段要交什么 | [五人初步分工](#五人初步分工) · [开发里程碑](#开发里程碑) |
 

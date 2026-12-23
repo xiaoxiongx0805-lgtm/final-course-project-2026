@@ -1,6 +1,6 @@
 # M1 数据字段、文件格式与 C++ 接口
 
-本约定适用于社团器材借还系统的 Windows 单机版。控制台和 Qt 界面共用 [C++17 接口头文件](../../include/equipment/project_api.hpp)。[总体设计与集成方案（小熊熊）](system-design/小熊熊.md) 描述场景和功能模块。
+本约定适用于社团器材借还系统的 Windows 单机版。控制台和 Qt 界面共用 [C++17 接口头文件](../../include/equipment/project_api.hpp)。[总体设计与集成方案（小熊熊）](system-design/xiaoxiongxiong.md) 描述场景和功能模块。
 
 ## 数据字段
 
@@ -66,7 +66,7 @@ final-course-project-2026/
 │   ├── m1/
 │   │   ├── data-and-api.md
 │   │   └── system-design/
-│   │       └── 小熊熊.md
+│   │       └── xiaoxiongxiong.md
 │   ├── dev-log.md
 │   └── contributions.md
 ├── include/

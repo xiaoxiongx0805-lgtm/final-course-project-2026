@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-/* test_flow.cpp —— 按《小熊熊.md》完整流程演示的集成测试：加载 → 借出 → 逾期 → 归还 → 保存 → 重载 → 历史 */
+/* test_flow.cpp —— 按《xiaoxiongxiong.md》完整流程演示的集成测试：加载 → 借出 → 逾期 → 归还 → 保存 → 重载 → 历史 */
 using namespace equipment;
 
 static int g_pass = 0, g_fail = 0;

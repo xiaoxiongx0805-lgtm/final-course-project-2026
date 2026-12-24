@@ -7,7 +7,7 @@
 
 | 我想查什么 | 去哪里看 |
 | --- | --- |
-| 项目怎么操作，界面和模块怎么安排 | [总体设计与集成方案（小熊熊）](docs/m1/system-design/xiaoxiongxiong.md) |
+| 项目怎么操作，界面和模块怎么安排 | [总体设计与集成方案](docs/m1/system-design) |
 | 器材和借用记录有哪些字段，数据文件怎么读写 | [数据字段与文件格式](docs/m1/data-and-api.md#数据字段) |
 | 各模块怎么调用同一套 C++ 函数 | [函数接口与分工](docs/m1/data-and-api.md#函数接口与分工) · [C++17 公共头文件](include/equipment/project_api.hpp) |
 | 联调时用哪个文件，怎么检查借还和逾期 | [样例数据](data/sample-v1.txt) · [完整流程演示](docs/m1/system-design/xiaoxiongxiong.md#完整流程演示) |

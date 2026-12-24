@@ -17,10 +17,12 @@ static int eqCount(const ProjectData& d) {
 static EquipmentNode* at(const ProjectData& d, int index) {
     EquipmentNode* p = d.equipmentHead; while (p && index-- > 0) p = p->next; return p;
 }
-static void appendLoanNode(ProjectData& d, const std::string& id) {
+static void appendLoanNode(ProjectData& d, const std::string& id,
+                           const std::string& returnedOn = "") {
     LoanNode* n = new LoanNode();
     n->value.equipmentId = id; n->value.borrowerCode = "U01";
     n->value.borrowedOn = "2026-12-01"; n->value.dueOn = "2026-12-05";
+    n->value.returnedOn = returnedOn;
     if (!d.loanHead) d.loanHead = n;
     else { LoanNode* t = d.loanHead; while (t->next) t = t->next; t->next = n; }
 }
@@ -86,6 +88,58 @@ int main() {
 
     clear(data);
     check(data.equipmentHead == nullptr && data.loanHead == nullptr, "clear 后两条链表为空");
+
+    std::cout << "\n[4] 空链表与唯一结点" << std::endl;
+    {
+        ProjectData empty;
+        check(updateEquipment(empty, "A01", "投影仪", "投影").error == Error::EquipmentNotFound,
+              "空链表修改 -> EquipmentNotFound");
+        check(removeEquipment(empty, "A01").error == Error::EquipmentNotFound,
+              "空链表删除 -> EquipmentNotFound");
+        check(addEquipment(empty, a).error == Error::None, "空链表新增第一件器材");
+        check(removeEquipment(empty, "A01").error == Error::None && eqCount(empty) == 0
+                  && empty.equipmentHead == nullptr, "删除唯一结点后链表为空");
+        clear(empty);
+    }
+
+    std::cout << "\n[5] 编号与字段边界" << std::endl;
+    {
+        ProjectData edge;
+        Equipment maxId;
+        maxId.id = "ABCDEFGHIJKLMNOP";
+        maxId.name = "边界器材";
+        maxId.category = "投影";
+        check(addEquipment(edge, maxId).error == Error::None, "16 位编号可新增");
+        check(removeEquipment(edge, maxId.id).error == Error::None && eqCount(edge) == 0,
+              "16 位编号可删除");
+
+        Equipment badCategory = a;
+        badCategory.category = "";
+        check(addEquipment(edge, badCategory).error == Error::InvalidField,
+              "空类别 InvalidField");
+
+        Equipment digitFirst;
+        digitFirst.id = "1-A";
+        digitFirst.name = "数字开头编号";
+        digitFirst.category = "测试";
+        check(addEquipment(edge, digitFirst).error == Error::None,
+              "数字开头且含连字符的编号合法");
+        clear(edge);
+    }
+
+    std::cout << "\n[6] 已归还历史会阻止删除" << std::endl;
+    {
+        ProjectData historyData;
+        check(addEquipment(historyData, a).error == Error::None, "新增 A01");
+        check(addEquipment(historyData, b).error == Error::None, "新增 A02");
+        appendLoanNode(historyData, "A02", "2026-12-04");
+        check(removeEquipment(historyData, "A02").error == Error::HasLoanHistory,
+              "已有归还日期的历史记录也不能删除器材");
+        check(removeEquipment(historyData, "A01").error == Error::None,
+              "没有历史记录的器材仍可删除");
+        clear(historyData);
+    }
+
     std::cout << "\n===== 测试结束：通过 " << g_pass << " 项，失败 " << g_fail << " 项 =====" << std::endl;
     return g_fail == 0 ? 0 : 1;
 }

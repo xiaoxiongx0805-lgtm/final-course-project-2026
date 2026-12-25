@@ -12,7 +12,7 @@
 | 各模块怎么调用同一套 C++ 函数 | [函数接口与分工](docs/m1/data-and-api.md#函数接口与分工) · [C++17 公共头文件](include/equipment/project_api.hpp) |
 | 联调时用哪个文件，怎么检查借还和逾期 | [样例数据](data/sample-v1.txt) · [完整流程演示](docs/m1/system-design/xiaoxiongxiong.md#完整流程演示) |
 | 新增源码、测试或开发日志时放在哪里 | [仓库目录与文件归属](docs/m1/data-and-api.md#仓库目录与文件归属) |
-| 谁负责哪个模块，各阶段要交什么 | [五人初步分工](#五人初步分工) · [开发里程碑](#开发里程碑) |
+| 谁负责哪个模块，各阶段要交什么 | [五人初步分工](#五人初步分工) · [开发里程碑](#开发里程碑) · [分工与贡献](docs/contributions.md) · [开发日志](docs/dev-log.md) |
 
 ## 场景与功能
 

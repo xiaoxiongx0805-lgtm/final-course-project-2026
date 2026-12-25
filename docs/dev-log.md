@@ -1,5 +1,18 @@
 # 开发日志
 
+## 2026-12-25 M1 归档与 M2 控制台复测
+
+- 将 [`m1-design`](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/tree/m1-design) 标在 12 月 23 日的 `7e47f8d`。该版本包含场景说明、五人分工、功能模块图、数据格式和样例。后续补充的个人设计稿见[当前设计目录](m1/system-design/)。
+- Codex 在 Windows 临时目录中解压 `e6dd158` 的源码，使用 g++ 16.2.0 和 C++17 运行 [tests/run-tests.bat](../tests/run-tests.bat)。借还、台账、存储、统计、完整流程五组均通过，其中台账 42 项、统计 36 项、完整流程 19 项。
+- 流程测试确认 A01 在应还日当天仍为借出中，次日进入逾期列表。归还并保存重载后，A01 恢复在库，借用历史仍可查询，A04 的原有历史也保留。
+- 本轮只验证自动化测试。下一步按[分工建议](contributions.md#下一步分工建议)在控制台手动走一遍菜单，核对输入提示、增删改查和重启后的数据。本次日志与分工表由 Codex 根据提交和复测结果整理。
+
+## 2026-12-24 至 25 日 @XieShuLeaf 编译修复与台账测试
+
+- **中文源码编译失败。** 据 `9087861` 的提交记录，MSVC 按系统默认代码页读取 UTF-8 源码时出现 C4819 警告，部分中文内容导致编译失败。在 [CMakeLists.txt](../CMakeLists.txt) 中为主程序和五个测试目标统一添加 `/utf-8`。该提交记录的 Release 构建成功，扩充台账用例前的五组测试共 201 项通过。
+- **补测删除与输入边界。** `afe4616` 扩充[台账测试](../tests/test_inventory.cpp)，覆盖空链表、删除唯一结点、16 位编号和空类别。器材即使已经归还，只要存在借用历史，删除仍应返回 `HasLoanHistory`。无历史记录的器材可正常删除。
+- **整理复测依据。** `e6dd158` 补充[台账测试用例表](../tests/cases-inventory.md)，按 I-01 至 I-23 列出前置条件、操作、预期结果和实测结果。
+
 ## 2026-12-23 @una-DmeuY 排序、分类统计与逾期筛选 M1 设计
 
 - 新增 [排序、分类统计与逾期筛选模块设计](m1/system-design/una-dmeuY.md)，记录 `queryEquipment`、`sortEquipment`、`countByCategory` 的数据与状态约定、排序算法、逾期筛选边界和测试映射；公共接口以 [project_api.hpp](../include/equipment/project_api.hpp) 为准。

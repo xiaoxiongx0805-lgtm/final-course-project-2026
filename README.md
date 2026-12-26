@@ -12,6 +12,7 @@
 | 各模块怎么调用同一套 C++ 函数 | [函数接口与分工](docs/m1/data-and-api.md#函数接口与分工) · [C++17 公共头文件](include/equipment/project_api.hpp) |
 | 联调时用哪个文件，怎么检查借还和逾期 | [样例数据](data/sample-v1.txt) · [完整流程演示](docs/m1/system-design/xiaoxiongxiong.md#完整流程演示) |
 | 新增源码、测试或开发日志时放在哪里 | [仓库目录与文件归属](docs/m1/data-and-api.md#仓库目录与文件归属) |
+| 器材台账模块的设计、数据结构与测试 | [M1 设计稿](docs/m1/system-design/XieShuLeaf.md) · [M2 数据结构说明](docs/m2/equipment-ledger.md) · [台账测试用例表](tests/cases-inventory.md) |
 | 谁负责哪个模块，各阶段要交什么 | [五人初步分工](#五人初步分工) · [开发里程碑](#开发里程碑) · [分工与贡献](docs/contributions.md) · [开发日志](docs/dev-log.md) |
 
 ## 场景与功能
@@ -40,7 +41,7 @@
 
 使用一个文本文件的两个区段保存器材与借用记录。样例数据覆盖在库、借出未到期、已逾期和已归还四种情况，借用人采用虚构代号。
 
-最终交付 Windows 可执行程序及所需运行库。编译命令和运行步骤在首个可运行版本完成后补充。
+最终交付 Windows 可执行程序及所需运行库。控制台版的编译和运行步骤见下一节。
 
 ## 编译与运行（控制台版）
 
@@ -52,6 +53,8 @@ cmake --build build --config Release
 build/equipment_loan.exe            # 默认打开 data/sample-v1.txt
 build/equipment_loan.exe 其他数据文件.txt
 ```
+
+Visual Studio 等多配置生成器会把可执行文件放在 `build/Release/` 下，此时使用 `build\Release\equipment_loan.exe` 运行。
 
 不用 CMake 时，在仓库根目录执行：
 
@@ -66,6 +69,8 @@ g++ -std=c++17 -Iinclude src/common.cpp src/inventory.cpp src/storage.cpp src/lo
 ```bash
 bash tests/run-tests.sh        # 或 Windows cmd： tests\run-tests.bat
 ```
+
+使用 CMake 构建后，也可以在 `build` 目录运行 `ctest -C Release --output-on-failure` 一次执行全部测试。
 
 ## 五人初步分工
 

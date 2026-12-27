@@ -154,6 +154,68 @@ int main() {
     check(r.error == Error::InvalidDate && counts.size() == 2, "日期非法 -> InvalidDate 且保留 counts");
     clear(c);
 
+    std::cout << "\n[6] 排序边界与同名稳定性" << std::endl;
+    ProjectData emptyData;
+    sortEquipment(emptyData, SortKey::Id, SortOrder::Ascending);
+    check(emptyData.equipmentHead == nullptr, "空链表排序后头指针仍为空");
+
+    ProjectData single;
+    addEq(single, "S01", "同名", "类别");
+    sortEquipment(single, SortKey::Name, SortOrder::Descending);
+    check(single.equipmentHead != nullptr && single.equipmentHead->next == nullptr
+              && single.equipmentHead->value.id == "S01", "单节点排序后不变");
+    clear(single);
+
+    ProjectData sameName;
+    addEq(sameName, "N02", "同名", "甲");
+    addEq(sameName, "N01", "不同", "乙");
+    addEq(sameName, "N03", "同名", "丙");
+    sortEquipment(sameName, SortKey::Name, SortOrder::Ascending);
+    check(sameName.equipmentHead->value.id == "N01"
+              && sameName.equipmentHead->next->value.id == "N02"
+              && sameName.equipmentHead->next->next->value.id == "N03",
+          "同名器材按名称升序保持原相对顺序 N02 在 N03 前");
+    sortEquipment(sameName, SortKey::Name, SortOrder::Descending);
+    check(sameName.equipmentHead->value.id == "N02"
+              && sameName.equipmentHead->next->value.id == "N03"
+              && sameName.equipmentHead->next->next->value.id == "N01",
+          "同名器材按名称降序仍保持原相对顺序");
+    clear(sameName);
+
+    std::cout << "\n[7] 空统计与多条借用记录" << std::endl;
+    ProjectData none;
+    std::vector<CategoryCount> emptyCounts;
+    r = countByCategory(none, asOf, emptyCounts);
+    check(r.error == Error::None && emptyCounts.empty(), "空器材链表分类统计返回空结果");
+    clear(none);
+
+    ProjectData multi;
+    addEq(multi, "M01", "投影仪", "投影");
+    addLoan(multi, "M01", "U01", "2026-11-01", "2026-11-05", "2026-11-04");
+    addLoan(multi, "M01", "U02", "2026-12-01", "2026-12-05", "");
+    r = queryEquipment(multi, "", StatusFilter::All, "2026-12-06", rows);
+    check(r.error == Error::None && rows.size() == 1 && rows[0].status == Status::Overdue
+              && rows[0].dueOn == "2026-12-05",
+          "已有归还历史时，当前状态取未归还记录");
+    r = queryEquipment(multi, "", StatusFilter::Overdue, "2026-12-05", rows);
+    check(r.error == Error::None && rows.empty(), "多条借用记录时到期当天仍不算逾期");
+    r = queryEquipment(multi, "", StatusFilter::Overdue, "2026-12-06", rows);
+    check(r.error == Error::None && rows.size() == 1 && rows[0].item.id == "M01",
+          "多条借用记录时次日计入逾期");
+    clear(multi);
+
+    std::cout << "\n[8] 排序后查询顺序" << std::endl;
+    ProjectData ordered;
+    addEq(ordered, "O02", "麦克风", "音频");
+    addEq(ordered, "O01", "投影仪", "投影");
+    addLoan(ordered, "O02", "U01", "2026-12-01", "2026-12-05", "");
+    addLoan(ordered, "O01", "U02", "2026-12-01", "2026-12-04", "");
+    sortEquipment(ordered, SortKey::Id, SortOrder::Descending);
+    r = queryEquipment(ordered, "", StatusFilter::Overdue, asOf, rows);
+    check(r.error == Error::None && ids(rows) == "O02,O01",
+          "排序后逾期结果按当前器材链表顺序返回", ids(rows));
+    clear(ordered);
+
     std::cout << "\n===== 测试结束：通过 " << g_pass << " 项，失败 " << g_fail << " 项 =====" << std::endl;
     return g_fail == 0 ? 0 : 1;
 }

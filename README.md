@@ -50,7 +50,7 @@
 ```bash
 cmake -S . -B build
 cmake --build build --config Release
-build/equipment_loan.exe            # 默认打开 data/sample-v1.txt
+build/equipment_loan.exe            # 选菜单 1 后回车加载 data/sample-v1.txt
 build/equipment_loan.exe 其他数据文件.txt
 ```
 
@@ -61,6 +61,8 @@ Visual Studio 等多配置生成器会把可执行文件放在 `build/Release/` 
 ```bash
 g++ -std=c++17 -Iinclude src/common.cpp src/inventory.cpp src/storage.cpp src/loans.cpp src/reports.cpp src/main.cpp -o build/equipment_loan.exe
 ```
+
+请先加载文件再编辑。菜单 12 只写回最近一次成功加载的文件。加载失败时原数据和保存路径保持不变，尚未成功加载时禁止保存。演示前建议复制样例，使用副本操作。
 
 启动后按菜单序号操作：1 加载数据、2 查看台账、3~5 增改删、6 借出、7 归还、8 历史、9 排序、10 分类统计、11 设置查询日期、12 保存、0 退出。
 

@@ -286,21 +286,22 @@ int main(int argc, char* argv[]) {
     SetConsoleCP(CP_UTF8);
 #endif
     ProjectData data;
-    std::string dataPath = "data/sample-v1.txt";
+    const std::string defaultPath = "data/sample-v1.txt";
+    std::string dataPath;
     std::string asOf = todayString();
 
     if (argc > 1) {
-        dataPath = argv[1];
-        const Result loaded = loadData(dataPath, data);
+        const Result loaded = loadData(argv[1], data);
         if (loaded.error != Error::None) {
             std::cout << "加载失败：" << errorText(loaded.error, loaded.line) << std::endl;
         } else {
+            dataPath = argv[1];
             std::cout << "已加载 " << dataPath << "：器材 " << countEquipment(data)
                       << " 件，借用记录 " << countLoans(data) << " 条" << std::endl;
         }
     }
-    std::cout << "当前数据文件：" << dataPath << "，查询日期：" << asOf << std::endl;
-    std::cout << "提示：如需加载数据，请选择菜单 1（默认路径 " << dataPath << "）" << std::endl;
+    std::cout << "当前数据文件：" << (dataPath.empty() ? "未加载" : dataPath) << "，查询日期：" << asOf << std::endl;
+    std::cout << "提示：如需加载数据，请选择菜单 1（默认路径 " << (dataPath.empty() ? defaultPath : dataPath) << "）" << std::endl;
 
     while (!g_eof) {
         printMenu();
@@ -313,15 +314,17 @@ int main(int argc, char* argv[]) {
         }
         switch (choice) {
             case 1: {
-                const std::string path = prompt("数据文件路径（回车=" + dataPath + "）：");
-                if (!path.empty()) {
-                    dataPath = path;
+                const std::string& current = dataPath.empty() ? defaultPath : dataPath;
+                std::string path = prompt("数据文件路径（回车=" + current + "）：");
+                if (path.empty()) {
+                    path = current;
                 }
-                Result loaded = loadData(dataPath, data);
+                const Result loaded = loadData(path, data);
                 if (loaded.error != Error::None) {
                     std::cout << "加载失败：" << errorText(loaded.error, loaded.line)
-                              << "（当前数据保持不变）" << std::endl;
+                              << "（当前数据和保存路径保持不变）" << std::endl;
                 } else {
+                    dataPath = path;
                     std::cout << "加载成功：器材 " << countEquipment(data) << " 件，借用记录 "
                               << countLoans(data) << " 条" << std::endl;
                 }
@@ -436,6 +439,10 @@ int main(int argc, char* argv[]) {
                 break;
             }
             case 12: {
+                if (dataPath.empty()) {
+                    std::cout << "尚未加载数据文件，请先用菜单 1 加载后再保存" << std::endl;
+                    break;
+                }
                 const Result result = saveData(dataPath, data);
                 std::cout << (result.error == Error::None ? "保存成功：" + dataPath
                                                           : "保存失败：" + errorText(result.error, result.line))

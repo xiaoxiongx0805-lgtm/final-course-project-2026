@@ -13,6 +13,7 @@
 | 联调时用哪个文件，怎么检查借还和逾期 | [样例数据](data/sample-v1.txt) · [完整流程演示](docs/m1/system-design/xiaoxiongxiong.md#完整流程演示) |
 | 新增源码、测试或开发日志时放在哪里 | [仓库目录与文件归属](docs/m1/data-and-api.md#仓库目录与文件归属) |
 | 器材台账模块的设计、数据结构与测试 | [M1 设计稿](docs/m1/system-design/XieShuLeaf.md) · [M2 数据结构说明](docs/m2/equipment-ledger.md) · [台账测试用例表](tests/cases-inventory.md) |
+| 排序、分类统计与逾期筛选的设计和测试 | [M1 设计稿](docs/m1/system-design/una-dmeuY.md) · [统计测试用例表](tests/cases-reports.md) |
 | 谁负责哪个模块，各阶段要交什么 | [五人初步分工](#五人初步分工) · [开发里程碑](#开发里程碑) · [分工与贡献](docs/contributions.md) · [开发日志](docs/dev-log.md) |
 
 ## 场景与功能

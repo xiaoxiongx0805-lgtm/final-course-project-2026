@@ -8,7 +8,7 @@
 | @XieShuLeaf | 器材单链表、编号查重、器材增删改查 | 修复 MSVC 中文源码编译问题（`9087861`），扩充[台账边界测试](../tests/test_inventory.cpp)（`afe4616`），整理[台账测试用例表](../tests/cases-inventory.md)（`e6dd158`）；补充[器材台账 M1 模块设计](m1/system-design/XieShuLeaf.md)和[M2 数据结构说明](m2/equipment-ledger.md)（`57f167c`）。 |
 | @rstqxq | 文件加载与保存、坏数据提示 | 现有[存储实现](../src/storage.cpp)和[测试](../tests/test_storage.cpp)由 @ElementaryEunectes 在 `cbbdbb8` 提交。个人提交及复测结果待补充。 |
 | @ElementaryEunectes | 借用记录单链表、借出、归还、历史查询 | `b14257d` 提交[借还模块](../src/loans.cpp)、公共函数和借还测试。 `cbbdbb8` 补齐当前控制台版的台账、文件读写、统计、菜单和对应测试。 |
-| @una-DmeuY | 排序、分类统计和逾期筛选 | M1 设计稿 [排序、分类统计与逾期筛选模块设计](m1/system-design/una-dmeuY.md) 已补充（AI 编程助手协助整理）；在[开发日志](dev-log.md)中记录 MSVC 下统计模块 36 项断言通过。相关提交 `3a0b867`、`188316b`。 |
+| @una-DmeuY | 排序、分类统计和逾期筛选 | M1 设计稿 [排序、分类统计与逾期筛选模块设计](m1/system-design/una-dmeuY.md)（AI 编程助手协助整理）；扩充[查询、排序与统计测试](../tests/test_reports.cpp)（空链表、同名稳定性、多条借用记录、排序后查询顺序，共 45 项断言，MSVC C++17 通过）；整理[测试用例表](../tests/cases-reports.md)；相关提交 `3a0b867`、`188316b`、`3c2325f`、`299e657`。 |
 
 控制台版的实现归属以提交作者为准。后续接手模块的同学可在本表补上自己完成的代码变更、复测结果和对应提交。
 

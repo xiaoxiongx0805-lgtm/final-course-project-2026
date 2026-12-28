@@ -1,0 +1,12 @@
+# 本地构建与运行产物
+build/
+dist/
+*.exe
+*.obj
+*.o
+*.res
+
+# Python 测试缓存与临时目录
+__pycache__/
+*.py[cod]
+tests/tmp_*/

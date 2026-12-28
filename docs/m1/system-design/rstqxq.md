@@ -52,4 +52,4 @@ U01 在闰日归还，U02 次日借出，因此两条历史可以同时保留。
 
 2026-12-27 在 macOS 上用 Apple Clang 21 和 C++17 编译主分支 `8da6c01`，以上操作在副本上通过。原有[存储测试](../../../tests/test_storage.cpp) 30 项和[菜单路径测试](../../../tests/test_save_path.py) 3 项均通过。
 
-存储实现和原测试来自小组提交 `cbbdbb8`，保存路径保护见 [PR #2](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/pull/2)。本稿与三份演示样例由 Codex 辅助整理和复测，未改动小组已有的链表或读写实现。
+存储实现和原测试来自小组提交 `cbbdbb8`，保存路径保护见 [PR #2](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/pull/2)。本稿与三份演示样例由 Codex 辅助整理和复测。

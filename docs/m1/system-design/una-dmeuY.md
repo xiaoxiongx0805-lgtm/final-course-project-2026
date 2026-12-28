@@ -261,4 +261,4 @@ if (before(right->value, left->value, key, order)) {
 - **数据量增长时**：查询和统计里的 `findActiveLoan` 目前对每件器材扫描借用记录。可考虑预建活动借用索引，或把状态计算集中到一次遍历；这不影响当前接口。
 - **空链表**：查询、统计和排序均应把空链表视为正常输入，返回成功和空结果，避免把“没有数据”误报为错误。
 
-> 本设计稿由 AI 编程助手根据仓库现有的 `project_api.hpp`、`src/reports.cpp`、`tests/test_reports.cpp` 和样例数据协助整理，供 @una-DmeuY 核对、补充和按课程要求提交；AI 的用途和修改情况请在最终报告中如实说明。
+> 本设计稿由 AI 编程助手根据仓库现有的 `project_api.hpp`、`src/reports.cpp`、`tests/test_reports.cpp` 和样例数据协助整理。

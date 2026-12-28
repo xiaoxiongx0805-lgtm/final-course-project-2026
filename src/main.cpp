@@ -45,10 +45,11 @@ std::string prompt(const std::string& text) {
     return trimInput(line);
 }
 
-int promptChoice(const std::string& text) {
+/* 读菜单编号；emptyValue 指定直接回车时的含义，默认 -1 表示无效输入 */
+int promptChoice(const std::string& text, int emptyValue = -1) {
     const std::string value = prompt(text);
     if (value.empty()) {
-        return 0;
+        return g_eof ? -1 : emptyValue;
     }
     if (value.size() > 3) {
         return -1;
@@ -183,7 +184,7 @@ void printRows(const std::vector<EquipmentRow>& rows) {
 
 void showEquipment(const ProjectData& data, const std::string& asOf) {
     std::cout << "筛选：1 全部  2 在库  3 借出中  4 已逾期" << std::endl;
-    const int choice = promptChoice("请选择筛选（回车=全部）：");
+    const int choice = promptChoice("请选择筛选（回车=全部）：", 1);
     if (g_eof) {
         return;
     }

@@ -13,7 +13,6 @@
 | 新增源码、测试或开发日志时放在哪里 | [仓库目录与文件归属](docs/m1/data-and-api.md#仓库目录与文件归属) |
 | 器材台账模块的设计、数据结构与测试 | [M1 设计稿](docs/m1/system-design/XieShuLeaf.md) · [M2 数据结构说明](docs/m2/equipment-ledger.md) · [台账测试用例表](tests/cases-inventory.md) |
 | 排序、分类统计与逾期筛选的设计和测试 | [M1 设计稿](docs/m1/system-design/una-dmeuY.md) · [统计测试用例表](tests/cases-reports.md) |
-| M3 桌面界面、集成实现、个人归档 | [桌面集成与归档说明](docs/m3/desktop-integration.md) · [设计报告 PDF](docs/m3/report.pdf) · [个人归档清单与校验值](docs/m3/release.md) |
 | M3 菜单、保存与桌面流程怎么复测 | [M3 集成测试用例表](tests/cases-integration.md) · [功能截图](docs/m3/images/) · [菜单回归脚本](tests/test_console_menu.py) |
 | 谁负责哪个模块，各阶段要交什么 | [五人初步分工](#五人初步分工) · [开发里程碑](#开发里程碑) · [分工与贡献](docs/contributions.md) · [开发日志](docs/dev-log.md) |
 
@@ -37,7 +36,7 @@ M1 曾拟用 Qt Widgets。M3 交付环境只有 MinGW g++ 与 Windows SDK，没�
 - **菜单与操作**：通过“文件、器材、借还、统计”菜单、工具条按钮与快捷键访问功能；按钮按所选行状态启用，新增、编辑、借出、归还、设置日期使用表单，历史与统计用只读表格弹窗。
 - **结果提示**：底部状态栏显示加载、操作、保存成功/失败或未保存提示；非法日期、重复编号、重复借还、删除有历史器材等均有中文消息框。标题末尾的 `*` 表示有未保存修改。
 
-实际运行界面见 [M3 功能截图](docs/m3/images/)，模块、校验与集成细节见 [M3 桌面集成与个人归档说明](docs/m3/desktop-integration.md)。
+实际运行界面见 [M3 功能截图](docs/m3/images/)。
 
 ## 实现、运行与样例数据
 

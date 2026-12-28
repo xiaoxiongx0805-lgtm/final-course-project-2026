@@ -1,6 +1,6 @@
-# M3 桌面集成与最终交付说明
+# M3 桌面集成与个人进度归档说明
 
-本文对应 @xiaoxiongx0805-lgtm 的 M3 分工：主窗口与菜单、输入校验、模块集成。实现入口是 [src/gui_main.cpp](../../src/gui_main.cpp)，所有业务规则仍由 [project_api.hpp](../../include/equipment/project_api.hpp) 后面的模块负责，窗口层不直接改写链表结点。本次只改本人负责的 `src/gui_main.cpp`、资源文件和 `src/main.cpp` 的菜单输入，并新增自己的测试与文档；未修改其他组员的业务模块、测试与贡献记录。交付清单与校验值见 [release.md](release.md)，按课程模板整理的设计报告见 [report.pdf](report.pdf)。
+本文对应 @xiaoxiongx0805-lgtm 的 M3 分工：主窗口与菜单、输入校验、模块集成。实现入口是 [src/gui_main.cpp](../../src/gui_main.cpp)，所有业务规则仍由 [project_api.hpp](../../include/equipment/project_api.hpp) 后面的模块负责，窗口层不直接改写链表结点。本次只改本人负责的 `src/gui_main.cpp`、资源文件和 `src/main.cpp` 的菜单输入，并新增自己的测试与文档；未修改其他组员的业务模块、测试与贡献记录。**目前其他组员尚未全部完成任务，本文件是个人进度归档，暂不打 `m3-final` 标签。** 个人归档清单与校验值见 [release.md](release.md)，按课程模板整理的设计报告见 [report.pdf](report.pdf)。
 
 ## 1. 实现选择
 

@@ -73,7 +73,7 @@
 \hline
 \textbf{仓库地址} & \href{https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026}{github.com/xiaoxiongx0805-lgtm/final-course-project-2026}\\
 \hline
-\textbf{最终版本} & \texttt{m3-final} 标签（\texttt{main} 分支）\\
+\textbf{当前归档} & @xiaoxiongx0805-lgtm 的 M3 分工进度；全组未完成，未打最终标签\\
 \hline
 \textbf{日期} & 2026 年 12 月 28 日\\
 \hline
@@ -155,7 +155,7 @@
 核心数据使用手写单链表 & \code{EquipmentNode}、\code{LoanNode} 与 \code{next} 指针；排序只重接指针，未使用 STL 链表容器\\
 文件加载与保存 & UTF-8 文本格式校验、同目录临时文件替换、保存后重启恢复；\code{storage.cpp} 与既有存储回归测试（本次只调用、不修改）\\
 测试用例、调试记录、设计报告 & 五组 C++ 断言 231 项、Python 回归 15 个用例方法（14 通过、1 个已知预期失败）、桌面流程 56 个检查点；第 5、6 节及 \code{tests/} 文档\\
-过程管理与最终提交 & README 导航、贡献表、开发日志、M1/M2/M3 标签；\code{m3-final} 指向最终文档提交，交付物清单在 \code{docs/m3/release.md}\\
+过程管理与阶段归档 & README 导航、贡献表、开发日志、已有的 M1/M2 标签；本报告为个人 M3 分工进度，全组尚未完成，\code{m3-final} 暂未打标，见 \code{docs/m3/release.md}\\
 AI 使用说明 & 开发日志与附录 2 记录 AI 辅助范围、人工确认与修改情况\\
 \bottomrule
 \end{tabularx}
@@ -499,7 +499,7 @@ static EquipmentNode* merge(EquipmentNode* a, EquipmentNode* b,
 
 \section{总结}
 
-本课程设计完成了社团器材借还与逾期管理系统的全部核心功能，并交付控制台与 Win32 桌面两个可运行入口。数据层坚持手写两条单链表和文件操作；业务层以统一 C++ 接口封装校验、状态推导、稳定排序、统计和原子存储；界面层用状态文字配合颜色、按条件启用操作、输入表单与中文提示，使非专业用户也能完成查询、增删改、借还、历史、统计和保存重载。最终版本复核 231 项 C++ 断言；Python 回归 15 个用例方法中 14 个通过、1 个保留为既有已知暂存名冲突的预期失败；本人新增桌面流程 56 个检查点通过，并整理 README、测试用例、开发日志本人条目、本人贡献与设计报告。
+截至本次个人归档，课程设计已有社团器材借还与逾期管理系统的核心实现和控制台 / Win32 桌面入口；其他组员尚未全部完成其 M3 任务，本报告仅记录本人分工与当前团队基线。数据层坚持手写两条单链表和文件操作；业务层以统一 C++ 接口封装校验、状态推导、稳定排序、统计和原子存储；界面层用状态文字配合颜色、按条件启用操作、输入表单与中文提示，使非专业用户也能完成查询、增删改、借还、历史、统计和保存重载。本轮个人进度复核 231 项 C++ 断言；Python 回归 15 个用例方法中 14 个通过、1 个保留为既有已知暂存名冲突的预期失败；本人新增桌面流程 56 个检查点通过，并整理 README、测试用例、开发日志本人条目、本人贡献与设计报告。
 
 开发过程中体会最深的是“错误处理也是正常流程的一部分”：日期先后、重复借出、重复归还、有历史删除、坏文件行号、保存失败、空白菜单输入等边界如果不先设计，容易在正常路径掩盖下留下数据损坏风险。分层的价值在于业务规则只写一次且能用单元测试稳定复测，界面只是调用和展示；失败路径保持状态不变比简单返回错误更难也更重要。M3 因环境限制从原拟 Qt 改为原生 Win32，是权衡可交付性后的工程取舍，也保留了原计划的功能与交互边界。
 
@@ -523,7 +523,7 @@ static EquipmentNode* merge(EquipmentNode* a, EquipmentNode* b,
 \caption{小组分工与实际贡献}\label{tab:team}
 \end{longtable}
 
-{\small\raggedright 注：GitHub 提交作者与个人提交日期是过程性评价依据；详细逐项贡献及短提交哈希见 \code{docs/contributions.md}。M3 本人代码提交 \code{1867da69}（控制台菜单校验）、\code{2dbc0dde}（桌面版）；最终文档提交由 \code{m3-final} 标签定位，其他组员提交保持原署名。\par}
+{\small\raggedright 注：GitHub 提交作者与个人提交日期是过程性评价依据；详细逐项贡献及短提交哈希见 \code{docs/contributions.md}。M3 本人代码提交 \code{1867da69}（控制台菜单校验）、\code{2dbc0dde}（桌面版）；当前 \code{main} 为个人 M3 进度归档，全组完成后由小组统一打 \code{m3-final} 标签，其他组员提交保持原署名。\par}
 
 \phantomsection
 \addcontentsline{toc}{section}{附2\quad AI 使用说明}

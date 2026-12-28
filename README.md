@@ -14,7 +14,7 @@
 | 新增源码、测试或开发日志时放在哪里 | [仓库目录与文件归属](docs/m1/data-and-api.md#仓库目录与文件归属) |
 | 器材台账模块的设计、数据结构与测试 | [M1 设计稿](docs/m1/system-design/XieShuLeaf.md) · [M2 数据结构说明](docs/m2/equipment-ledger.md) · [台账测试用例表](tests/cases-inventory.md) |
 | 排序、分类统计与逾期筛选的设计和测试 | [M1 设计稿](docs/m1/system-design/una-dmeuY.md) · [统计测试用例表](tests/cases-reports.md) |
-| M3 桌面界面、集成实现、最终交付 | [桌面集成与最终交付说明](docs/m3/desktop-integration.md) · [设计报告 PDF](docs/m3/report.pdf) · [交付清单与校验值](docs/m3/release.md) |
+| M3 桌面界面、集成实现、个人归档 | [桌面集成与归档说明](docs/m3/desktop-integration.md) · [设计报告 PDF](docs/m3/report.pdf) · [个人归档清单与校验值](docs/m3/release.md) |
 | M3 菜单、保存与桌面流程怎么复测 | [M3 集成测试用例表](tests/cases-integration.md) · [功能截图](docs/m3/images/) · [菜单回归脚本](tests/test_console_menu.py) |
 | 谁负责哪个模块，各阶段要交什么 | [五人初步分工](#五人初步分工) · [开发里程碑](#开发里程碑) · [分工与贡献](docs/contributions.md) · [开发日志](docs/dev-log.md) |
 
@@ -38,7 +38,7 @@ M1 曾拟用 Qt Widgets。M3 交付环境只有 MinGW g++ 与 Windows SDK，没�
 - **菜单与操作**：通过“文件、器材、借还、统计”菜单、工具条按钮与快捷键访问功能；按钮按所选行状态启用，新增、编辑、借出、归还、设置日期使用表单，历史与统计用只读表格弹窗。
 - **结果提示**：底部状态栏显示加载、操作、保存成功/失败或未保存提示；非法日期、重复编号、重复借还、删除有历史器材等均有中文消息框。标题末尾的 `*` 表示有未保存修改。
 
-实际运行界面见 [M3 功能截图](docs/m3/images/)，模块、校验与集成细节见 [M3 桌面集成与最终交付说明](docs/m3/desktop-integration.md)。
+实际运行界面见 [M3 功能截图](docs/m3/images/)，模块、校验与集成细节见 [M3 桌面集成与个人归档说明](docs/m3/desktop-integration.md)。
 
 ## 实现、运行与样例数据
 
@@ -130,7 +130,7 @@ M3 收尾由 @xiaoxiongx0805-lgtm 负责 Win32 主窗口、菜单与输入校验
 
 完成每阶段的实际成果后，在对应的 Git 提交上打标签。每人至少在 3 个不同日期完成 6 次有意义的提交，提交说明写清改动内容和原因。开发日志随进度记录设计选择、失败尝试和修改原因。
 
-@xiaoxiongx0805-lgtm 的 M3 分工已于 2026-12-28 完成：Win32 桌面主窗口、菜单与输入校验、模块集成、231 项 C++ 断言复测、新增菜单回归 4 项、桌面流程 56 个检查点、按课程模板整理的 [设计报告 PDF](docs/m3/report.pdf) 与交付文件均已归档。最终版本以标签 `m3-final` 指向的提交为准，交付材料与校验值见 [交付清单](docs/m3/release.md)。
+@xiaoxiongx0805-lgtm 的 M3 分工已于 2026-12-28 完成：Win32 桌面主窗口、菜单与输入校验、模块集成、231 项 C++ 断言复测、新增菜单回归 4 项、桌面流程 56 个检查点、按课程模板整理的 [设计报告 PDF](docs/m3/report.pdf) 与个人归档文件均已整理。**目前仅是本人 M3 进度归档，其他组员尚未全部完成任务，暂不打 `m3-final` 标签；待全组完成并确认后再由小组统一打标。** 个人归档材料与校验值见 [个人归档清单](docs/m3/release.md)。
 
 验收演示可按以下顺序进行：加载样例数据、借出投影仪、按查询日期查看逾期记录、归还投影仪、保存并重启程序、查看已归还的历史记录。
 

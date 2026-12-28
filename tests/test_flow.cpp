@@ -73,6 +73,31 @@ int main() {
     r = getLoanHistory(reloaded, "A03", none);
     check(r.error == Error::None && none.size() == 1 && none[0].returnedOn.empty(), "19. A03 仍为借出中");
 
+    r = returnEquipment(reloaded, "A01", "2026-12-08");
+    check(r.error == Error::NotBorrowed, "20. 已归还的 A01 再次归还被拒");
+    r = getLoanHistory(reloaded, "A01", history);
+    check(r.error == Error::None && history.size() == 1 && history[0].returnedOn == "2026-12-06",
+          "21. 重复归还后原归还日期不变");
+    r = borrowEquipment(reloaded, "A01", "U07", "2026-12-07", "2026-12-10");
+    check(r.error == Error::None, "22. A01 再次借出成功");
+    r = returnEquipment(reloaded, "A01", "2026-12-09");
+    check(r.error == Error::None, "23. 第二次归还成功");
+    r = getLoanHistory(reloaded, "A01", history);
+    check(r.error == Error::None && history.size() == 2, "24. 再次借出后历史共 2 条");
+    check(history.size() == 2 && history[0].borrowerCode == "U01" && history[0].returnedOn == "2026-12-06"
+              && history[1].borrowerCode == "U07" && history[1].borrowedOn == "2026-12-07"
+              && history[1].dueOn == "2026-12-10" && history[1].returnedOn == "2026-12-09",
+          "25. 两条历史按借出顺序保存，各自归还日期正确");
+    r = saveData(saved, reloaded);
+    check(r.error == Error::None, "26. 两次借还后再次保存");
+    ProjectData twice;
+    r = loadData(saved, twice);
+    check(r.error == Error::None, "27. 再次重载成功");
+    r = getLoanHistory(twice, "A01", history);
+    check(r.error == Error::None && history.size() == 2 && history[1].borrowerCode == "U07"
+              && history[1].returnedOn == "2026-12-09", "28. 重载后两次借用记录都还在");
+    clear(twice);
+
     clear(data);
     clear(reloaded);
     std::error_code ec;

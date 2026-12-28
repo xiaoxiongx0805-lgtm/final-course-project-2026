@@ -1,5 +1,11 @@
 # 开发日志
 
+## 2026-12-28 @ElementaryEunectes 借还设计稿与历史核对
+
+- 补 [借还模块设计](m1/system-design/ElementaryEunectes.md)：状态由 `returnedOn` 是否为空推导；借出按“字段 → 日期先后 → 器材存在 → 未归还记录”的顺序校验；归还只写当前未归还记录的 `returnedOn`；历史按 `loanHead` 顺序复制，校验失败不动 `rows`。
+- [test_flow.cpp](../tests/test_flow.cpp) 在保存重载之后补“核对历史”的断言：已归还的 A01 再次归还返回 `NotBorrowed` 且原 `returnedOn` 保持 2026-12-06；再次借出并归还后历史两条，顺序为 U01（12-01 借、12-06 还）、U07（12-07 借、12-09 还）；再次保存重载，两条记录都还在。流程测试从 19 项增至 28 项。
+- [cases-loans.md](../tests/cases-loans.md) 的断言数由 79 改为 86（第 8 组“编号边界与历史副本”漏记），删掉对仓库里已不存在的 `tests/test_loans_run.txt` 的引用，修正 L-09、L-10 里竖线转义多写的一个反斜杠。
+
 ## 2026-12-27 @una-DmeuY 查询、排序与统计测试补充
 
 - 扩充 [test_reports.cpp](../tests/test_reports.cpp)：补充空链表/单节点排序、同名器材升序/降序稳定性、空器材链表分类统计，以及同一器材“已归还 + 未归还”两条借用记录并存时的状态判定和排序后逾期列表顺序。测试从 36 项增至 45 项，MSVC C++17 下输出 `通过 45 项，失败 0 项`。

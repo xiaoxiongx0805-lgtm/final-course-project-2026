@@ -2,7 +2,7 @@
 
 被测：`src/loans.cpp`（`borrowEquipment` / `returnEquipment` / `getLoanHistory`）、
 `src/common.cpp`（`isValidDate` / `clear`）
-测试代码：`tests/test_loans.cpp` —— 7 组用例、**79 项断言**
+测试代码：`tests/test_loans.cpp` —— 8 组用例、**86 项断言**
 
 ## 运行方式
 
@@ -14,7 +14,7 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Iinclude \
 ./tests/test_loans.exe
 ```
 
-当前结果：编译 0 warning，`通过 79 项，失败 0 项`，退出码 0；完整输出见 `tests/test_loans_run.txt`。
+当前结果：编译 0 warning，`通过 86 项，失败 0 项`，退出码 0。
 
 ## 用例表
 

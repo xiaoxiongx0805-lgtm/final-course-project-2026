@@ -1,0 +1,548 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[a4paper,left=2.25cm,right=2.25cm,top=2.55cm,bottom=2.35cm,headheight=15pt]{geometry}
+\usepackage{graphicx,xcolor,booktabs,tabularx,array,longtable,enumitem,caption,float,listings,hyperref,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\graphicspath{{../images/}}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\definecolor{mainblue}{RGB}{31,78,121}
+\definecolor{lightblue}{RGB}{232,241,249}
+\definecolor{softgray}{RGB}{246,248,250}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\emergencystretch}{2.5em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,breaklines=true,
+  frame=single,rulecolor=\color{black!20},backgroundcolor=\color{softgray},
+  numbers=left,numberstyle=\tiny\color{black!45},numbersep=7pt,xleftmargin=18pt,
+  framexleftmargin=12pt,aboveskip=6pt,belowskip=6pt,showstringspaces=false}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 高级语言程序设计课程设计报告}
+\fancyhead[R]{\small 社团器材借还与逾期管理系统}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\success}{\textcolor{green!45!black}{通过}}
+\newcommand{\mymodule}[1]{\textbf{#1}}
+
+\title{\vspace{-1.1cm}\textbf{社团器材借还与逾期管理系统}\\[3pt]\large 高级语言程序设计课程设计报告}
+\author{课程设计小组}
+\date{2026 年 12 月 28 日}
+
+\begin{document}
+\pagenumbering{Roman}
+\begin{titlepage}
+\centering
+\vspace*{0.35cm}
+{\zihao{3}\heiti 高级语言程序设计\par}
+\vspace{0.25cm}
+{\zihao{1}\heiti 课程设计报告\par}
+\vspace{0.6cm}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabularx}{0.93\textwidth}{|>{\centering\arraybackslash}p{3.1cm}|X|}
+\hline
+\textbf{课程设计成绩} & \textbf{得分}\\
+\hline
+仓库过程性证据（40 分） & \hspace{6cm}\\
+\hline
+系统功能（30 分） & \\
+\hline
+测试与健壮性（15 分） & \\
+\hline
+文档规范（15 分） & \\
+\hline
+总分 & \\
+\hline
+\end{tabularx}
+
+\vspace{0.75cm}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabularx}{0.93\textwidth}{|>{\centering\arraybackslash}p{3.1cm}|X|}
+\hline
+\textbf{课程名称} & 高级语言程序设计\\
+\hline
+\textbf{课程编号} & GBK1235001\\
+\hline
+\textbf{报告题目} & 社团器材借还与逾期管理系统\\
+\hline
+\textbf{小组成员} & {\small @xiaoxiongx0805-lgtm、@XieShuLeaf、@rstqxq、@ElementaryEunectes、@una-DmeuY}\\
+\hline
+\textbf{仓库地址} & \href{https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026}{github.com/xiaoxiongx0805-lgtm/final-course-project-2026}\\
+\hline
+\textbf{最终版本} & \texttt{m3-final} 标签（\texttt{main} 分支）\\
+\hline
+\textbf{日期} & 2026 年 12 月 28 日\\
+\hline
+\end{tabularx}
+\vfill
+{\small 说明：本报告依据仓库中的设计稿、源码、测试记录及实际构建运行结果整理。}
+\end{titlepage}
+
+\begingroup
+\small
+\tableofcontents
+\endgroup
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{数据格式与文件描述}
+\subsection{数据文件格式}
+
+本项目面向校内学生社团的共用器材管理。投影仪、麦克风、三脚架、补光灯等实物各有一个唯一编号；管理员需要维护器材台账，登记借出与归还，按指定查询日期查看逾期情况、借用历史和分类统计，并在退出程序前保存数据。选定的题目属于信息管理系统，核心数据不使用标准库链表容器，而是由组员自行定义结点、指针和增删改查过程。
+
+器材与借用记录保存在同一个 UTF-8 文本文件中，当前版本标记为 \code{EQUIPMENT\_LOAN\_V1}。文件依次包含版本行、\code{[EQUIPMENT]} 区和 \code{[LOANS]} 区；每行用竖线 \code{|} 分隔，未归还的借用记录在末尾保留空字段。读取允许 BOM、CRLF/LF、空白行及末行无换行，保存统一为 UTF-8 无 BOM、LF，并保留各自链表的遍历顺序。字段约定见表~\ref{tab:fields}，格式规则与错误处理见表~\ref{tab:file-format}。
+
+\begin{table}[H]
+\centering
+\small
+\caption{数据字段与约束}\label{tab:fields}
+\begin{tabularx}{\textwidth}{p{1.65cm}p{2.7cm}X}
+\toprule
+\textbf{记录} & \textbf{字段} & \textbf{类型、含义与约束}\\
+\midrule
+器材 & \code{id} & 字符串，唯一且建立后固定；1～16 位大写英文字母、数字或连字符，首字符不能为连字符，如 \code{A01}\\
+器材 & \code{name} & 必填，可含中文或内部空格；不能含竖线、Tab、换行、回车或其他控制字符\\
+器材 & \code{category} & 必填，分类统计按完整字符串匹配，如“投影”“音频”“摄影”\\
+借用 & \code{equipmentId} & 对应已存在器材的编号；同一器材最多一条 \code{returnedOn} 为空的记录\\
+借用 & \code{borrowerCode} & 必填的借用人代号；演示数据使用虚构代号 \code{U01} 等\\
+借用 & \code{borrowedOn} & 借出日期，严格 \code{YYYY-MM-DD}，年份 0001～9999，校验月天数和闰年\\
+借用 & \code{dueOn} & 应还日期，合法日期且不早于 \code{borrowedOn}\\
+借用 & \code{returnedOn} & 空串表示未归还；非空时须为合法日期且不早于 \code{borrowedOn}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{文件格式、加载与保存规则}\label{tab:file-format}
+\begin{tabularx}{\textwidth}{p{3.0cm}X}
+\toprule
+\textbf{项目} & \textbf{约定或行为}\\
+\midrule
+版本与区段 & 第 1 行必须为 \code{EQUIPMENT\_LOAN\_V1}；随后各出现一次 \code{[EQUIPMENT]}、\code{[LOANS]}，区段可为空，允许空行\\
+器材行 & 固定 3 列：\code{id|name|category}；字段非法、列数不符或编号重复按所在行号报 \code{InvalidFileFormat}\\
+借用行 & 固定 5 列：\code{equipmentId|borrowerCode|borrowedOn|dueOn|returnedOn}；引用不存在器材或同一器材多条未归还也报格式错误\\
+行号 & 从 1 开始并计入空行；缺少区段时报告文件末行的下一行；普通打开、读取、写入错误 \code{line=0}\\
+加载原子性 & 先读入临时 \code{ProjectData} 并完成全部校验，成功后才释放旧链表并替换；失败保留内存原数据与旧保存路径\\
+保存原子性 & 先写同目录的 \code{目标名.tmp} 暂存文件，写完并关闭成功后用 \code{MoveFileExW} 原子替换；失败返回错误并保留原台账。同名普通 \code{.tmp} 冲突为既有已知问题，见第 6 节\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{功能描述}
+
+系统包括器材台账、借出归还、查询统计、文件存取四组业务功能，以及控制台和桌面两个入口。输入有效样例后，台账按编号、名称、类别展示器材，支持按编号或名称子串查询并叠加全部、在库、借出中、已逾期筛选；可新增、修改、删除器材，按编号、名称或类别稳定排序，按类别统计三种状态数量。借出登记记录借用人和两个日期；归还只写入当前未归还记录的归还日期，历史保留每次借还。查询日期是独立视图参数：无未归还记录为在库；应还日期大于或等于查询日期为借出中；应还日期早于查询日期为已逾期。到期当天仍算借出中。
+
+\subsection{要求}
+
+\begin{table}[H]
+\centering
+\small
+\caption{课程要求与 M3 交付对应关系}
+\begin{tabularx}{\textwidth}{p{5.5cm}X}
+\toprule
+\textbf{要求} & \textbf{实现与证据}\\
+\midrule
+输入输出、反复菜单、操作提示 & 控制台菜单 1～12 与 0 退出；Win32 桌面窗口、状态栏和消息框；非法输入均有中文说明\\
+查询、增删改、排序、统计等基本功能 & \code{inventory.cpp}、\code{loans.cpp}、\code{reports.cpp} 实现并由两个入口调用；见第 3、4 节\\
+至少一项特色功能 & 逾期筛选与查询日期边界、历次借用历史、按类别三列互斥统计、稳定归并排序\\
+核心数据使用手写单链表 & \code{EquipmentNode}、\code{LoanNode} 与 \code{next} 指针；排序只重接指针，未使用 STL 链表容器\\
+文件加载与保存 & UTF-8 文本格式校验、同目录临时文件替换、保存后重启恢复；\code{storage.cpp} 与既有存储回归测试（本次只调用、不修改）\\
+测试用例、调试记录、设计报告 & 五组 C++ 断言 231 项、Python 回归 15 个用例方法（14 通过、1 个已知预期失败）、桌面流程 56 个检查点；第 5、6 节及 \code{tests/} 文档\\
+过程管理与最终提交 & README 导航、贡献表、开发日志、M1/M2/M3 标签；\code{m3-final} 指向最终文档提交，交付物清单在 \code{docs/m3/release.md}\\
+AI 使用说明 & 开发日志与附录 2 记录 AI 辅助范围、人工确认与修改情况\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{问题分析}
+
+\textbf{（1）数据关系与状态推导。}器材记录与借用记录是一对多关系：一件器材可有多条历史借用，但任意时刻最多一条未归还。若在器材结构体中另存“是否借出”或“状态”字段，就必须在借出、归还、加载、保存时同步维护，容易产生不一致。因此 \code{Equipment} 只保存编号、名称、类别，当前状态和应还日期在查询时由 \code{loanHead} 中该器材未归还记录与查询日期推导，借用历史本身不被查询修改。
+
+\textbf{（2）操作校验与失败原子性。}各写操作必须“先校验、后修改”：借出依次检查编号、借用人、日期格式与先后、器材存在、是否已有未归还记录；归还不能覆盖已归还记录的日期；删除必须允许没有历史的器材并保留有历史的器材。任何失败都应保持两条链表以及输出向量不变，界面据此只提示错误而不刷新错误结果。
+
+\textbf{（3）排序与统计。}单链表不适合随机访问，稳定归并排序只需重接 \code{next} 指针，时间复杂度 $O(n\log n)$、额外空间 $O(\log n)$ 的递归栈，关键字相等时取左段以保持稳定性。分类统计需要按类别字符串升序输出，类别、在库、借出中、已逾期、合计必须互斥且总数守恒。
+
+\textbf{（4）界面集成。}M1 原计划 Qt Widgets；M3 环境只有 MinGW g++ 与 Windows SDK，无 Qt 工具链。为完成“可见的桌面界面”而不引入无法打包的依赖，改用系统自带的 Win32 Common Controls。界面只负责输入收集、前置校验、调用公共 API、展示副本结果和操作提示；业务规则只实现一次，控制台与桌面入口共享。
+
+\textbf{（5）持久化与可恢复性。}直接截断目标文件再写，写入失败会损坏唯一数据；加载时边读边改当前链表，坏文件会留下半成品。因此加载使用临时数据后再交换，保存使用同目录临时文件再原子替换。若暂存文件与调用方已有文件同名，直接截断可能破坏外部文件；这一已知边界由 @rstqxq 的回归以预期失败保留，属于存储模块，不在本次主窗口与集成改动范围。
+
+\section{总体设计}
+\subsection{功能模块设计}
+
+系统采用“两个入口、一个公共接口、五个实现模块”的分层结构，如图~\ref{fig:modules}。入口层只依赖 \code{include/equipment/project\_api.hpp}；业务层不依赖窗口、控制台或具体文件路径。公共头文件还定义 \code{ProjectData}、\code{Equipment}、\code{Loan}、枚举错误码和结果类型，确保两个入口调用同一套接口。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+  layer/.style={draw=mainblue!55,rounded corners=3pt,fill=lightblue,align=center,minimum height=11mm,text width=6.4cm},
+  api/.style={draw=mainblue!55,rounded corners=2pt,fill=white,align=center,minimum height=9mm,text width=3.15cm},
+  data/.style={draw=black!40,rounded corners=2pt,fill=softgray,align=center,minimum height=10mm,text width=6.5cm}]
+  \node[layer] (gui) at (-4.0,7.0) {\textbf{桌面入口} \code{equipment\_loan\_gui.exe}\\主窗口、工具条、表单、只读列表窗口};
+  \node[layer] (cli) at (4.0,7.0) {\textbf{控制台入口} \code{equipment\_loan.exe}\\菜单 1～12、提示与状态显示};
+  \node[draw=mainblue!40,dashed,rounded corners=2pt,fill=mainblue!4,align=center,minimum height=8mm,text width=14.2cm] (apihead) at (0,5.25) {\textbf{公共接口} \code{project\_api.hpp}：数据类型、\code{Error}、13 个业务/存储函数};
+  \node[api] (inv) at (-5.15,3.45) {\textbf{器材台账}\\ \code{inventory.cpp}};
+  \node[api] (loan) at (-1.72,3.45) {\textbf{借还历史}\\ \code{loans.cpp}};
+  \node[api] (report) at (1.72,3.45) {\textbf{查询排序统计}\\ \code{reports.cpp}};
+  \node[api] (store) at (5.15,3.45) {\textbf{文件存取}\\ \code{storage.cpp}};
+  \node[data] (lists) at (-3.35,1.35) {\textbf{\code{ProjectData}}\\器材单链表 \code{equipmentHead} + 借用单链表 \code{loanHead}};
+  \node[data] (file) at (3.35,1.35) {\textbf{UTF-8 文本数据文件}\\版本行 + \code{[EQUIPMENT]} + \code{[LOANS]}};
+  \foreach \a in {gui,cli} \draw[->] (\a.south) -- (apihead.north);
+  \foreach \b in {inv,loan,report,store} \draw[->] (apihead.south) -- (\b.north);
+  \draw[<->] (inv.south) -- (inv.south |- lists.north);
+  \draw[<->] (loan.south) -- (loan.south |- lists.north);
+  \draw[<->] (report.south) -- (report.south |- lists.north);
+  \draw[<->] (store.south) -- (store.south |- file.north);
+  \draw[<->] (lists.east) -- (file.west);
+  \node[align=center,font=\scriptsize,text=black!65] at (0,-0.15) {查询、历史、统计的结果向量只保存显示副本；核心数据始终是两条自行维护的单链表。};
+\end{tikzpicture}
+\caption{系统功能模块与数据流}\label{fig:modules}
+\end{figure}
+
+\subsection{系统界面设计}
+
+桌面主窗口采用浅色背景与清晰表头。顶部工具条从左到右为搜索标签、关键字输入框、状态下拉框、“查询”、“设置查询日期”、查询日期显示以及“打开数据”“保存数据”；中间是占据主要区域的台账列表；底部依次是七个操作按钮和状态栏。菜单栏提供“文件、器材、借还、统计”入口及键盘快捷键。图~\ref{fig:overview} 是实际运行界面：查询日期设为 2026-12-06 时，A01、A04 为绿色“在库”，A02 为红色“已逾期”，A03 为蓝色“借出中”，颜色始终配合文字。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{01-main-overview.png}
+\caption{桌面版主窗口：样例数据的在库、借出中、已逾期三种状态}\label{fig:overview}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{主窗口控件与行为}\label{tab:widgets}
+\begin{tabularx}{\textwidth}{p{3.1cm}p{5.4cm}X}
+\toprule
+\textbf{控件} & \textbf{显示/输入} & \textbf{行为}\\
+\midrule
+台账列表 & 编号、名称、类别、状态、应还日期 & 只读报表视图；选中行决定编辑、删除、历史及借还按钮可用性\\
+搜索与状态筛选 & 关键字；全部/在库/借出中/已逾期 & 调用 \code{queryEquipment}；空关键字匹配全部，无匹配显示“未找到匹配器材”\\
+查询日期 & “设置查询日期”表单输入 & 用 \code{isValidDate} 校验；只改变 \code{asOf} 并刷新，不算未保存数据修改\\
+器材操作 & 新增器材、编辑器材、删除器材 & 新增/编辑用模态表单；删除前用含编号和名称的确认框；成功后刷新并显示状态\\
+借还操作 & 借出登记、归还登记、借用历史 & 根据选中行状态启用；借/还用表单；历史弹只读表格\\
+统计操作 & 分类统计、六种排序 & 分类统计弹只读表格；排序重排核心链表并保留选中行，需保存才落盘\\
+文件操作 & 打开数据、保存数据、退出 & 保持“成功加载后才切路径”；保存只写原目标；未保存修改在切换或退出前确认\\
+状态栏/标题 & 操作提示、文件名、星号 & 成功/失败均有文字；内存数据改变后标题加 \code{* }，保存成功后清除\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表单窗口由通用 \code{FormSpec} 描述：标题、字段标签、初值与是否只读。文本输入框采用微软雅黑 UI 字体并支持 Tab、回车、Esc；错误调用 \code{MessageBoxW} 显示，关闭提示后原值保留供修改。图~\ref{fig:form} 为借出登记表单，编号只读，借用人空白待填，借出日期默认今天、应还日期默认一周后。只读的借用历史和分类统计采用同一类列表窗口，分别见图~\ref{fig:history}、图~\ref{fig:stats}。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{03-borrow-form.png}
+\caption{借出登记模态表单：编号只读，其余字段在提交时统一校验}\label{fig:form}
+\end{figure}
+
+\subsection{数据结构设计}
+
+核心数据是两个自行维护的单链表，结点包含值域与指向直接后继的指针。添加结点时动态申请并尾插；删除先找前驱再摘链，删除表头或中间/表尾分别处理；销毁用 \code{clear} 逐结点释放并把头指针置空。结构定义如下（节选自公共头文件）：
+\begin{lstlisting}[language=C++,numbers=none]
+struct Equipment { std::string id, name, category; };
+struct Loan { std::string equipmentId, borrowerCode,
+              borrowedOn, dueOn, returnedOn; };
+struct EquipmentNode { Equipment value; EquipmentNode* next = nullptr; };
+struct LoanNode      { Loan value;      LoanNode* next = nullptr; };
+struct ProjectData {
+    EquipmentNode* equipmentHead = nullptr;
+    LoanNode* loanHead = nullptr;
+    ProjectData(const ProjectData&) = delete; // 明确链表所有权
+};
+\end{lstlisting}
+
+查询用 \code{EquipmentRow} 包含器材副本、状态枚举 \code{Status} 与应还日期；历史返回 \code{std::vector<Loan>}，统计返回 \code{std::vector<CategoryCount>}。向量只保存显示副本，不接管结点所有权；参数校验失败时保持调用方输出向量不变。加载时把候选记录追加到临时 \code{ProjectData}，只有全部行与关联约束通过后才 \code{clear} 旧数据并移交两个头指针。
+
+\begin{table}[H]
+\centering
+\small
+\caption{状态推导规则（以查询日期 \code{asOf} 为基准）}
+\begin{tabularx}{0.9\textwidth}{p{6.4cm}X}
+\toprule
+\textbf{条件} & \textbf{状态}\\
+\midrule
+该编号没有 \code{returnedOn} 为空的借用记录 & 在库（绿色），应还日期显示 “-”\\
+有未归还记录且 \code{dueOn >= asOf} & 借出中（蓝色）\\
+有未归还记录且 \code{dueOn < asOf} & 已逾期（红色）\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{函数设计}
+
+\begin{table}[H]
+\centering
+\small
+\caption{公共接口与职责}\label{tab:api}
+\begin{tabularx}{\textwidth}{p{6.2cm}X}
+\toprule
+\textbf{函数} & \textbf{功能与返回约定}\\
+\midrule
+\code{clear(ProjectData\&)}、\code{isValidDate(const string\&)} & 释放两条链表并置空；严格校验日期格式、范围与闰年，是界面、借还、存储共用校验\\
+\code{addEquipment}、\code{updateEquipment}、\code{removeEquipment} & 器材尾插并查重；修改只动名称和类别；删除检查任何借用历史，成功摘链并释放\\
+\code{borrowEquipment}、\code{returnEquipment}、\code{getLoanHistory} & 借出追加未归还记录；归还只找未归还记录填写日期；历史按 \code{loanHead} 顺序复制\\
+\code{queryEquipment} & 按当前器材顺序过滤关键字与状态，结果写 \code{EquipmentRow} 向量；非法日期返回错误且不动原向量\\
+\code{sortEquipment} & 按编号/名称/类别及升/降序稳定归并排序，仅重接 \code{next}\\
+\code{countByCategory} & 汇总各类别在库、借出中、已逾期，按类别字符串升序写入 \code{CategoryCount} 向量\\
+\code{loadData}、\code{saveData} & 整文件校验后原子替换内存；写出同目录临时文件后原子替换磁盘，失败保留原数据与目标文件。固定暂存名冲突见第 6 节\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+错误码 \code{Error} 区分 \code{InvalidField}、\code{InvalidDate}、\code{DuplicateId}、\code{EquipmentNotFound}、\code{AlreadyBorrowed}、\code{NotBorrowed}、\code{HasLoanHistory}、\code{FileOpenFailed}、\code{FileReadFailed}、\code{InvalidFileFormat}、\code{FileWriteFailed}。\code{Result.line} 对文件格式错误为从 1 开始的行号，其余为 0。窗口层只根据枚举和行号生成中文提示，不直接解释文件内容。
+
+\section{详细设计}
+\subsection{各个函数的调用关系图}
+
+本节按函数职责、关键算法与调用约定说明详细设计。两个入口的调用路径不同但最终落到同一组业务函数。图~\ref{fig:calls} 给出主要调用关系：窗口过程 \code{MainWindow::handleMessage} 分派菜单/按钮命令到 \code{prompt*}、\code{show*} 或文件操作；收集的 UTF-8 字段传给公共 API，得到 \code{Result} 后决定提示还是刷新。刷新时 \code{queryEquipment} 依据当前 \code{asOf} 与 \code{findActiveLoan} 推导状态，再写回列表副本；整个界面只持有 \code{ProjectData} 的两条头指针和当前显示 \code{rows\_}。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,
+  b/.style={draw=black!45,rounded corners=2pt,fill=lightblue,align=center,minimum height=8mm,inner sep=3pt},
+  g/.style={draw=mainblue!55,rounded corners=2pt,fill=mainblue!7,align=center,minimum height=8mm,inner sep=3pt}]
+  \node[g] (win) at (-6.1,5.1) {桌面消息/菜单\\\code{gui\_main.cpp}};
+  \node[g] (cli) at (0,5.1) {控制台主循环\\\code{main.cpp}};
+  \node[g] (rc) at (6.1,5.1) {\code{loadData}/\code{saveData}\\\code{storage.cpp}};
+  \node[b] (q) at (-7.1,3.15) {\code{queryEquipment}\\\code{sortEquipment}\\\code{countByCategory}};
+  \node[b] (l) at (-2.1,3.15) {\code{borrowEquipment}\\\code{returnEquipment}\\\code{getLoanHistory}};
+  \node[b] (i) at (2.7,3.15) {\code{addEquipment}\\\code{updateEquipment}\\\code{removeEquipment}};
+  \node[b] (s) at (6.7,3.15) {临时链表校验\\\code{parse*Row}、\code{append*}\\\code{MoveFileExW}};
+  \node[b] (d) at (-5.15,1.1) {\code{findActiveLoan}\\按 \code{returnedOn} 空值判定};
+  \node[b] (v) at (-0.35,1.1) {\code{isValidEquipmentId}\\\code{isValidTextField}\\\code{isValidDate}、\code{findEquipment}};
+  \node[b] (mem) at (4.1,1.1) {结点 \code{new/delete}、\\\code{next} 重接、\code{clear}};
+  \draw[->] (win.south) -- ++(0,-0.35) -| ([xshift=-0.2cm]q.north);
+  \draw[->] (win.south) -- ++(0,-0.35) -| (l.north);
+  \draw[->] (win.south) -- ++(0,-0.35) -| (i.north);
+  \draw[->] (win.east) -- ++(0.3,0) |- ([yshift=0.1cm]rc.west);
+  \draw[->] (cli.south) -- ++(0,-0.3) -| (q.north);
+  \draw[->] (cli.south) -- ++(0,-0.3) -| (l.north);
+  \draw[->] (cli.south) -- ++(0,-0.3) -| (i.north);
+  \draw[->] (cli.east) -- ++(0.4,0) |- ([yshift=-0.1cm]rc.west);
+  \draw[->] (rc.south) -- (s.north);
+  \draw[->] (q.south) -- (d.north);
+  \draw[->] (l.south) -- (v.north);
+  \draw[->] (i.south) -- (mem.north);
+  \node[draw=black!30,fill=softgray,rounded corners=2pt,align=center,text width=14.1cm] at (0,-0.55)
+    {\textbf{共享数据：} \code{ProjectData} 的 \code{equipmentHead}、\code{loanHead} 单链表；界面与调用方通过副本观察结果};
+\end{tikzpicture}
+\caption{入口、业务函数与共享数据的调用关系}\label{fig:calls}
+\end{figure}
+
+\subsection{各个函数的功能描述}
+
+\paragraph{（1）单链表稳定归并排序。} \code{sortEquipment} 用快慢指针找到中点并断开，再递归排序左右两段，最后按关键字比较合并；升序或降序都在合并时选择较小/较大的队首，键相等时总是先取左段，因此排序前后同键相对顺序不变。实现中只修改 \code{next}，不申请新结点也不交换数据域。返回后根指针写回 \code{data.equipmentHead}，内存链表顺序改变，因此桌面版把排序后的状态记为未保存。
+
+\begin{lstlisting}[language=C++,numbers=none]
+static EquipmentNode* merge(EquipmentNode* a, EquipmentNode* b,
+                            SortKey key, SortOrder order) {
+    if (!a) return b;
+    if (!b) return a;
+    if (comesBefore(*b, *a, key, order)) {
+        b->next = merge(a, b->next, key, order); return b;
+    }
+    a->next = merge(a->next, b, key, order); return a;   // 相等取左段，保持稳定
+}
+\end{lstlisting}
+
+\paragraph{（2）借出与归还的查找和校验。} \code{borrowEquipment} 先校验编号、借用人、两日期与先后关系，再沿 \code{equipmentHead} 查器材；存在后用 \code{findActiveLoan} 找该器材 \code{returnedOn.empty()} 的记录，有则拒绝重复借出，否则申请结点尾插到 \code{loanHead}。\code{returnEquipment} 只找未归还记录，找到后填写日期，找不到返回 \code{NotBorrowed}；这避免“取最后一条记录覆盖已归还日期”的常见错误。\code{getLoanHistory} 在编号与器材校验成功后才清空并按链表顺序复制历史；非法编号或不存在器材时到调用方的向量保持原样。
+
+\paragraph{（3）保存函数与已知边界。} \code{saveData} 先在目标同目录写出追加 \code{.tmp} 的临时文件，写入、刷新、关闭成功后，Windows 调 \code{MoveFileExW(..., MOVEFILE\_REPLACE\_EXISTING | MOVEFILE\_WRITE\_THROUGH)} 原子替换；若打开、写关闭或替换任一步失败，清理临时文件并返回 \code{FileWriteFailed}，目标保持原样。团队已有的 \code{expectedFailure} 复现表明，若调用方事先存在同名普通 \code{A.txt.tmp}，该实现会截断并移走它；这是存储模块负责人 @rstqxq 已登记的问题，本次 M3 只通过公共接口调用保存，未修改其实现。
+
+\paragraph{（4）界面命令到数据刷新的集成。} 以借出登记为例：按钮/菜单触发 \code{ID\_ACTION\_BORROW} → \code{promptBorrow} 检查有载入文件且选中行为在库 → 打开核心只读编号、默认日期的模态表单 → 去首尾空白并调 \code{borrowEquipment} → 成功则置 \code{dirty=true}、更新标题、\code{refresh(keepId)} 重新 \code{queryEquipment} 并恢复选中 → 状态栏显示成功；失败则弹错误原因并用原输入重开表单。\code{refresh} 先保存原选中编号，再清空 ListView 并插入结果向量；\code{updateActions} 根据选中行状态启用/禁用七个操作按钮；\code{NM\_CUSTOMDRAW} 只给状态列根据枚举着色。搜索/筛选/日期只改视图参数，不置脏标记。
+
+\paragraph{（5）加载失败保护与路径切换。} 控制台和桌面都只在 \code{loadData} 返回 \code{Error::None} 后更新保存路径；失败时打印或显示错误行号，并明确“当前数据和保存路径保持不变”。桌面启动寻找样例失败不报错，可手动打开；手动打开失败或用户取消文件对话框不改变当前台账。退出或切换前若 \code{dirty} 为真先确认。
+
+\section{功能测试}
+
+\subsection{初始化界面}
+启动桌面版后自动在约定目录寻找样例并加载，窗口标题显示 \code{sample-v1.txt}，状态栏显示“加载成功：器材 4 件，借用记录 3 条（查询日期 2026-12-28）”；列表为空时不崩溃，用户可点击“打开数据”继续。控制台以命令行参数或菜单 1 加载同一文件，输出同样的器材数、借用记录数和当前查询日期，非法启动参数仅提示失败而不设置保存路径。桌面版初始界面的工具条、台账表头、七个操作按钮与状态栏完整可见，未选中行时编辑、删除、借出、归还、历史按钮均正确禁用。
+
+\subsection{查询器材信息}
+查询状态完全由未归还记录与查询日期推导。设置查询日期为 \code{2026-12-06} 后，主窗口显示 4 行：A01 在库（绿色、应还“-”）、A02 已逾期（红色、应还 2026-12-05）、A03 借出中（蓝色、应还 2026-12-10，到期当天不算逾期）、A04 已归还在库（图~\ref{fig:overview}）。控制台回归中同时核对：借出中 + 关键字 A03 仅返回借出中一行，已逾期 + 关键字 A02 仅返回已逾期一行；不存在的关键字给出“未找到匹配器材”，空关键字回车则不过滤。桌面版搜索 \code{A05} 后列表从 5 行缩为 1 行；清空关键字并将状态选为“已逾期”、查询日期为 2026-12-28 时，按当前链表顺序仅显示 A03、A02 两行（图~\ref{fig:overdue}），两行状态文字均为红色“已逾期”。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{01-main-overview.png}
+\caption{桌面版初始化后设置查询日期 2026-12-06：在库、借出中、已逾期三态}\label{fig:overview}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{08-filter-overdue.png}
+\caption{查询日期 2026-12-28 的已逾期筛选：A03、A02 两行，状态列为红色文字}\label{fig:overdue}
+\end{figure}
+
+\subsection{删除器材}
+在查询日期 2026-12-06 的样例中选中 A01（无借用历史）点击“删除器材”，确认框显示“确定删除器材 A01（便携投影仪）吗？”；确认后行数从 4 变为 3，状态栏“删除成功：A01”，标题末尾出现未保存 \code{*}。随后选中 A02（有未归还记录）删除并确认，弹出“删除失败：该器材有借用记录，不能删除。”，列表仍为 3 行（图~\ref{fig:errors} 下）。控制台回归还验证修改后再删除最终查询为“未找到匹配器材”。该结果与接口约定一致：任何借用历史（含已归还）都保护器材不被删除。
+
+\subsection{修改器材}
+选中 A01 打开编辑表单，编号字段只读，原名称与类别预填。把名称清空后提交，业务层返回 \code{InvalidField}，弹出“修改失败：输入不合法：请检查编号（1~16 位大写字母/数字/连字符）、名称、类别或借用人代号”，链表不变，表单带着输入重开；将名称改为“便携投影仪Pro”、类别保持“投影”后提交成功，状态栏显示“修改成功：A01”，标题出现未保存星号，列表行仍保持选中 A01。控制台回归对 Z99 的 Tripod→Tripod Pro 修改及按编号关键字查询显示新值同样通过。编号不可通过编辑修改，符合“建立后固定”的字段约定。
+
+\subsection{新增器材}
+打开新增表单，输入已存在的编号 A01、名称“重复器材”、类别“测试”提交，弹出“新增失败：编号已存在，不能重复新增”，表单重开；把编号改为 A05、名称“测试投影仪”、类别“投影”后提交成功：状态栏显示“新增成功：A05 测试投影仪”，列表从 4 行增加到 5 行并自动选中新行，随后“借出登记”按钮可用。控制台回归覆盖新增行首尾空格的规范化、非法小写编号 \code{bad} 被拒、重复 Z99 被拒，以及删除后重新查询；新增成功行位于链表尾部，与样例原顺序一致。新增后的界面与借出结果见图~\ref{fig:afterborrow}。
+
+\subsection{排序器材}
+控制台回归先输入非法字段 0 与合法方向，提示“排序参数无效”；桌面版在统计菜单选择“按名称降序”，状态栏“排序完成：名称降序”，列表顺序按 UTF-8 字符串比较为 A04 补光灯、A03 相机三脚架、A05 测试投影仪、A02 无线麦克风、A01 便携投影仪Pro（图~\ref{fig:sorted}），原本选中的 A05 仍保持高亮，说明刷新按编号恢复选择；排序重排了内存链表，因此标题出现未保存 \code{*}。同一状态打开“分类统计”（2026-12-28）得到：投影在库 2、借出中 0、已逾期 0、合计 2；摄影在库 1、借出中 0、已逾期 1、合计 2；音频在库 0、借出中 0、已逾期 1、合计 1；总计在库 3、借出中 0、已逾期 2、合计 5（图~\ref{fig:stats}）。三列互斥、类别升序且各列之和等于台账总数，控制台统计输出与桌面一致。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{07-sorted.png}
+\caption{按名称降序后的列表：已归还的 A05 保持选中，标题星号表示尚未保存排序结果}\label{fig:sorted}
+\end{figure}
+
+\subsection{借出登记}
+选中在库 A05 打开借出登记表单（图~\ref{fig:form}），编号只读，借用人留空，借出日期默认今天 2026-12-28、应还默认七天后 2027-01-04。先输入 U88、借出 2026-12-06、应还 2026-12-05，提交时被日期先后校验拒绝，弹出“借出失败”并保留表单；将应还改为 2026-12-08 后提交成功：状态栏“借出成功：A05 → U88，应还 2026-12-08”，A05 状态变蓝色“借出中”、应还显示 2026-12-08，标题保留未保存星号（图~\ref{fig:afterborrow}）。此时选中行“借出登记”自动禁用、“归还登记”启用。控制台回归另验证同一 A01 重复借出提示“该器材已借出，不能重复借出”，并确认应还日 2026-12-06 当天仍为借出中、查询日改到 2026-12-07 才进入逾期列表。业务层校验顺序为编号、借用人、日期与先后、器材存在、已有未归还记录，界面层对非在库器材先行提示。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{03-borrow-form.png}
+\caption{借出登记模态表单：编号只读，其余字段在提交时统一校验}\label{fig:form}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{02-main-after-borrow.png}
+\caption{新增 A05 并借出后：状态列变蓝，“归还登记”启用，标题有未保存星号}\label{fig:afterborrow}
+\end{figure}
+
+\subsection{归还登记}
+保存并重启后查询日期为系统当天 2026-12-28，A05 因应还 2026-12-08 早于当天显示已逾期；选中该行时“归还登记”启用、“借出登记”禁用。打开归还表单，编号只读、归还日期默认当天，输入 2026-12-09 提交成功，状态栏“归还成功：A05，归还日期 2026-12-09”，A05 恢复绿色在库，借出按钮重新启用、归还按钮禁用，保存后磁盘记录写入归还日期。选中 A05 打开“借用历史 - A05 测试投影仪”只读弹窗（图~\ref{fig:history}），一行显示 U88、2026-12-06、2026-12-08、2026-12-09；关闭后状态栏提示共 1 条借用记录。控制台回归中 A01 归还后再次以另一日期归还返回无未归还记录，历史仍保留首次归还日期 2026-12-07；再次借出并归还后保留两条记录及顺序。无历史器材在桌面端提示“暂无借用记录”，不会误删已有历史。
+
+\subsection{保存与重载}
+桌面版点击“保存数据”后状态栏显示“保存成功：…\textbackslash data\textbackslash sample-v1.txt”，标题星号清除；读取磁盘副本确认包含改名的 \code{A01|便携投影仪Pro|投影}、新增行 \code{A05|测试投影仪|投影} 以及未归还借用 \code{A05|U88|2026-12-06|2026-12-08|}。关闭第一次进程后重新启动，从同一文件恢复 5 行，A05 的到期状态与逾期判断一致；再次归还并保存后磁盘记录为 \code{A05|U88|2026-12-06|2026-12-08|2026-12-09}，重启读取历史完整。团队已有的存储回归（本次只复运行）还覆盖：末列缺失报告第 7 行；BOM、CRLF、空行使错误行号变为第 8 行；文件末尾同器材第二条未归还被拒；空区段成功替换两条链表；加载失败保留内存中未保存的名称和原保存目标；固定暂存路径被目录占用时保存失败并保留原台账与目录。现有 \code{test\_existing\_tmp\_file\_should\_survive} 仍为预期失败，记录 @rstqxq 复现的同名普通临时文件被移走问题，留由其负责人处理。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{04-history.png}
+\caption{归还后的借用历史只读弹窗：U88 的三日期和归还日期 2026-12-09 均来自落盘再加载}\label{fig:history}
+\end{figure}
+
+\subsection{退出系统}
+无未保存修改时关闭主窗口，进程以退出码 0 结束且不弹确认；排序后未保存直接关闭，弹出“当前有未保存的修改，是否放弃修改并退出？”确认，选择“否”留在程序，选择“是（放弃）”后退出码 0。控制台输入 0 立即退出；所有正常/错误输入循环最终均由 0 正常结束，重定向输入遇 EOF 也不会死循环。文件加载失败或取消文件选择只提示或返回，不关闭程序、不清空已有台账。
+
+\subsection{错误输入}
+图~\ref{fig:errors} 摘录了日期非法与删除有历史器材两类真实提示。桌面端还实测：空名称修改、重复编号新增、应还早于借出、无未归还记录时归还、删除有借用历史器材均被拦截且原数据不变；未选中行时相关按钮禁用，菜单命令也再次判断状态。控制台端实测顶层菜单直接回车、非数字、超过三位、99 都提示“无效选项，请重新选择”，筛选序号非法提示“筛选序号无效”，查询日期 \code{2026-02-30} 提示非法并保留原日期，非法排序参数提示“参数无效”，文件格式错误给出具体行号。所有错误提示均为中文可操作信息，不泄露内部指针或未处理异常。
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{06-date-validation.png}\\[3pt]
+{\small （a）非法日期仍留在表单重填}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{09-delete-history-error.png}\\[3pt]
+{\small （b）有借用历史的器材禁止删除}
+\end{minipage}
+\caption{错误输入时的中文提示与数据保护}\label{fig:errors}
+\end{figure}
+
+\subsection{自动化回归与结果汇总}
+测试在 Windows 本机完成：MinGW-w64 g++ 16.2.0，编译选项 \code{-std=c++17 -O2 -Wall -Wextra -Wpedantic}；桌面清单启用 Common Controls v6，系统缩放 125\%（客户区按 PerMonitorV2 处理）。该组严格告警选项下桌面版及控制台编译无告警。最终可执行文件用 \code{-static -static-libgcc -static-libstdc++ -s} 链接，导入表仅有 Windows 系统 DLL 和 UCRT API 集，不依赖 MinGW 运行时 DLL。测试在独立临时目录/副本中进行，样例原件未改动。完整自动化与流程检查结果汇总见表~\ref{tab:summary}。
+
+\begin{table}[H]
+\centering
+\small
+\caption{自动化与流程测试汇总}\label{tab:summary}
+\begin{tabularx}{\textwidth}{P{3.25cm}P{5.25cm}L}
+\toprule
+\textbf{测试层次} & \textbf{命令/入口} & \textbf{结果}\\
+\midrule
+五组 C++ 单元与流程测试 & 逐组编译运行 5 个 \code{test\_*.exe} & 86 + 42 + 30 + 45 + 28 = \textbf{231 项断言通过}，0 失败\\
+原有保存路径与存储 Python 回归 & \code{test\_save\_path.py}（3）\newline \code{test\_storage\_load.py}（4）\newline \code{test\_storage\_save.py}（4） & 11 个用例方法：前两组 7 项通过；存储保存组 3 通过 + 1 预期失败（已知暂存名冲突，不属本次改动）\\
+控制台菜单与集成 Python 回归 & \code{python tests/test\_console\_menu.py}\newline \code{build/equipment\_loan.exe -v} & 4 个用例 OK，覆盖空输入、非法值、增改删、借还历史、排序统计、保存重载\\
+桌面版端到端流程自测 & 隔离样例副本；Win32 消息驱动 + 窗口渲染 PNG，三次进程启动 & \textbf{56 个检查点通过}；保存重载后核对磁盘关键记录\\
+发布构建验证 & 静态链接的 \code{build/release/} 两个可执行文件重跑 Python 与 GUI 回归 & 控制台四组回归完成（14 通过、1 预期失败）；桌面 56 个检查点 OK\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{05-statistics.png}
+\caption{分类统计只读弹窗：投影、摄影、音频三列互斥，总计与台账一致}\label{fig:stats}
+\end{figure}
+
+\subsection{测试用例文档与定位}
+完整的逐步用例表保存在仓库：器材台账 6 组 42 项见 \code{tests/cases-inventory.md}，借还 8 组 86 项见 \code{tests/cases-loans.md}，查询排序统计 8 组 45 项见 \code{tests/cases-reports.md}，M3 菜单、保存、桌面集成 C-01～C-10、P-01～P-08、G-01～G-23 见 \code{tests/cases-integration.md}。复测命令、预期结果与实际输出均在文档中；报告仅摘录代表性场景，所有数据均来自实际运行截图或测试断言，未编造通过结果。
+
+\section{调试过程中的问题}
+
+\subsection*{问题 1：MSVC 中文源码编译失败}
+\textbf{现象：}早期 MSVC 构建在 UTF-8 中文注释/字符串处报 C4819，部分文件编译失败。\textbf{分析：}MSVC 默认按系统代码页读源文件，中文 UTF-8 字节序列被错误解析。\textbf{解决：}在 \code{CMakeLists.txt} 为主程序及各测试目标统一加 \code{/utf-8}（提交 \code{90878614}）；MinGW 构建本身按 UTF-8 读，保持同样严格告警选项。Release 构建通过，后续五组测试 231 项断言持续通过。
+
+\subsection*{问题 2：加载失败后保存到错误路径}
+\textbf{现象：}先成功打开有效文件 A，菜单 1 加载不存在文件后再保存，旧台账保留却在新错误路径创建文件；若加载坏格式的已有文件，保存还可能覆盖它。\textbf{原因：}控制台在调用 \code{loadData} 前就改写 \code{dataPath}。\textbf{解决：}启动参数和菜单输入只在读取成功后成为保存目标；首次加载成功前菜单 12 拒绝写入（提交 \code{30069411}）。\code{test\_save\_path.py} 三项由两项失败转为全通过，存储加载回归进一步把内存改动与磁盘原文件对照。
+
+\subsection*{问题 3：重复归还覆盖原归还日期}
+\textbf{现象：}同一器材归还两次，若实现成“取最后一条记录写归还日期”，第二次会命中已归还记录并改坏历史。\textbf{解决：}归还只按 \code{returnedOn} 为空查找当前未归还记录，重复归还返回 \code{NotBorrowed} 且不动任何记录。\code{test\_loans} 与 \code{test\_flow}（28 项）分别验证原归还日期不变、再次借出并归还后两条历史顺序与日期正确；桌面端按钮对在库器材禁用并在接口层再次拒绝。
+
+\subsection*{问题 4：失败的历史查询清空调用方结果}
+\textbf{现象：}传入不存在的器材编号查询历史时，调用方已有 \code{rows} 被清空。\textbf{原因：}\code{rows.clear()} 写在编号与器材校验之前。\textbf{解决：}校验通过后才清空并填充；非法编号、日期或不存在器材的失败路径保持原向量。借还单元测试预置旧行验证；桌面端无历史时只显示“暂无借用记录”，不影响当前台账。
+
+\subsection*{问题 5（已知边界，保留复现）：固定 \code{.tmp} 暂存名截断并移走已有文件}
+\textbf{现象：}M2 保存总是写同目录固定 \code{目标名.tmp}。团队已有测试复现：若用户已有 \code{A.txt.tmp}（内容 keep），一次正常保存会先将它截断，再被替换改名移走，原文件丢失。该问题由 @rstqxq 在提交 \code{9a557639} 及 \code{test\_storage\_save.py} 中以 \code{expectedFailure} 保留为真实缺陷。\textbf{本次处理边界：}该缺陷属于存储模块，不是 @xiaoxiongx0805-lgtm 的 M3 分工；本次未修改 \code{storage.cpp} 或其测试，不从主窗口绕过存储层规则。它继续作为已知问题交给模块负责人处理，解除预期失败后需重跑全部保存回归。
+
+\subsection*{问题 6：控制台主菜单空回车被误当成退出}
+\textbf{现象：}用户在“请选择功能：”直接回车，程序意外以选项 0 退出；筛选菜单又确实用空回车表示全部，两个语义混在一起。\textbf{解决：}\code{promptChoice} 增加显式 \code{emptyValue} 参数，默认空输入为无效，只有筛选入口传 1 表示“全部”；EOF 仍安全停止而不当成退出码 0。新增 \code{test\_console\_menu.py} 验证空行、非数字、超长数字、99、空筛选和非法筛选，均不再误操作（提交 \code{1867da69}）。
+
+\subsection*{问题 7：Win32 清单与子窗口标题的集成细节}
+\textbf{现象：}首版桌面程序控件呈经典灰白、状态列不着色、通用表单标题空白。\textbf{排查与解决：}资源脚本写 \code{RT\_MANIFEST} 被 windres 当作字符串资源名，系统未将其识别为数字类型 24 的清单；改为 \code{1 24 "gui.manifest"} 重新链接后启用 Common Controls v6，自绘状态列以 \code{clrText} 设绿/蓝/红；通用表单创建后在 \code{WM\_CREATE} 显式设置标题并兼容模态消息循环。复测初始三态颜色与标题显示正常（提交 \code{2dbc0dde}）。该问题说明资源文件中的常量必须确认生成了正确资源类型，不能只看链接成功。
+
+\section{总结}
+
+本课程设计完成了社团器材借还与逾期管理系统的全部核心功能，并交付控制台与 Win32 桌面两个可运行入口。数据层坚持手写两条单链表和文件操作；业务层以统一 C++ 接口封装校验、状态推导、稳定排序、统计和原子存储；界面层用状态文字配合颜色、按条件启用操作、输入表单与中文提示，使非专业用户也能完成查询、增删改、借还、历史、统计和保存重载。最终版本复核 231 项 C++ 断言；Python 回归 15 个用例方法中 14 个通过、1 个保留为既有已知暂存名冲突的预期失败；本人新增桌面流程 56 个检查点通过，并整理 README、测试用例、开发日志本人条目、本人贡献与设计报告。
+
+开发过程中体会最深的是“错误处理也是正常流程的一部分”：日期先后、重复借出、重复归还、有历史删除、坏文件行号、保存失败、空白菜单输入等边界如果不先设计，容易在正常路径掩盖下留下数据损坏风险。分层的价值在于业务规则只写一次且能用单元测试稳定复测，界面只是调用和展示；失败路径保持状态不变比简单返回错误更难也更重要。M3 因环境限制从原拟 Qt 改为原生 Win32，是权衡可交付性后的工程取舍，也保留了原计划的功能与交互边界。
+
+项目仍有改进空间：固定 \code{.tmp} 暂存名冲突仍由 @rstqxq 的回归以预期失败跟踪，应由其负责人在存储层接续处理；可按需将 M1 提到但非必做的局域网只读查询扩展为独立服务；可增加更多键盘操作提示与无障碍名称；构建脚本在已有 CMake 的机器上可进一步统一发布流程；个人讲解视频与学号姓名等课程表单信息由组员按实际提交补全。后续修改仍应坚持“先补可复现用例，再改实现，再全量回归”的流程。
+
+\phantomsection
+\addcontentsline{toc}{section}{附1\quad 小组分工与贡献}
+\section*{附1\quad 小组分工与贡献}
+
+\begin{longtable}{P{3.8cm}P{4.05cm}P{6.85cm}}
+\toprule
+\textbf{成员} & \textbf{主要负责} & \textbf{已交付成果（可在仓库核对）}\\
+\midrule
+\endhead
+@xiaoxiongx0805-lgtm & 主窗口与菜单、输入校验、模块集成 & M1 场景/功能模块图/文件导航；M2 保存路径修复与归档；M3 Win32 桌面主窗口、表单校验、菜单与模块集成，新增菜单回归、按课程模板整理报告与交付文件。\\
+@XieShuLeaf & 器材单链表、编号查重、增删改查 & 台账 M1/M2 设计、6 组 42 项测试及用例表；MSVC \code{/utf-8} 修复、构建与文档归档。\\
+@rstqxq & 文件加载与保存、坏数据提示 & 存储读写设计、调用图与多组加载/保存回归，覆盖 BOM/CRLF、行号、失败保留内存、重启落盘，并留下固定暂存名覆盖的复现用例。\\
+@ElementaryEunectes & 借用记录单链表、借出、归还、历史 & 借还模块与公共校验、86 项借还断言、28 项全流程断言、借还设计稿与用例表，较早补齐其余模块的可运行基线。\\
+@una-DmeuY & 排序、分类统计、逾期筛选 & 稳定归并排序、查询统计实现、45 项统计断言与用例表，M1 模块设计；覆盖同名稳定性、空结果与到期当天边界。\\
+\bottomrule
+\caption{小组分工与实际贡献}\label{tab:team}
+\end{longtable}
+
+{\small\raggedright 注：GitHub 提交作者与个人提交日期是过程性评价依据；详细逐项贡献及短提交哈希见 \code{docs/contributions.md}。M3 本人代码提交 \code{1867da69}（控制台菜单校验）、\code{2dbc0dde}（桌面版）；最终文档提交由 \code{m3-final} 标签定位，其他组员提交保持原署名。\par}
+
+\phantomsection
+\addcontentsline{toc}{section}{附2\quad AI 使用说明}
+\section*{附2\quad AI 使用说明}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm}X}
+\toprule
+\textbf{阶段/范围} & \textbf{AI 参与方式、修改与人工核验}\\
+\midrule
+M1、M2 已有文档与测试 & 组员在贡献表/日志中注明部分设计稿、样例、测试扩充由 Codex 等 AI 编程助手辅助起草或编写。组员实际运行编译、审查接口并提交；本报告未将其表述为纯手写。\\
+M3 本人分工 & @xiaoxiongx0805-lgtm 的 M3 分工由 DeepSeek Harness 编程助手辅助完成：分析仓库、生成并修改 \code{gui\_main.cpp}、资源与清单、\code{main.cpp} 菜单输入修复、新增菜单回归与本人说明/报告。AI 在用户 Windows 环境实际编译运行；未修改其他组员的业务实现、测试或贡献条目，也未改动手写单链表核心结构。所有提交保留作者信息与辅助说明。\\
+事实与结果核验 & 231 项 C++、15 个 Python 用例方法（含 1 个团队原有预期失败）和 56 个 GUI 检查点均为本机实际运行结果；GUI 图为窗口实际渲染。对 AI 生成内容，组员应在提交前复阅关键函数、能口头解释边界与调试过程，个人讲解视频须由本人录制。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+本报告及新增说明文字为 AI 根据仓库历史、当前源码与实测输出整理，不代替组员本人对课程内容的理解；如后续人工改动代码或数据，应同步更新日志、贡献表、测试结果与交付物校验值。
+
+\end{document}

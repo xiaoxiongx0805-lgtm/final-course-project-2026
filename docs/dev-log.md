@@ -1,5 +1,14 @@
 # 开发日志
 
+## 2026-12-28 @xiaoxiongx0805-lgtm M3 主窗口、菜单校验与模块集成
+
+- **只做本人 M3 分工。** 范围是 README 中 @xiaoxiongx0805-lgtm 负责的主窗口与菜单、输入校验和模块集成。`src/storage.cpp`、`tests/test_storage_save.py` 以及其余组员的模块、贡献条目均未在本次 M3 改动中修改；存储的固定 `.tmp` 暂存名问题仍由 @rstqxq 的 `expectedFailure` 复现用例保留，后续由其负责人处理。
+- **桌面入口落地。** M1 拟用的 Qt Widgets 在本机没有工具链，M3 改用 Windows 自带 Win32 Common Controls，新增 [gui_main.cpp](../src/gui_main.cpp)、[gui.manifest](../src/gui.manifest) 与 [gui.rc](../src/gui.rc)，CMake 增加 Windows 桌面目标并复用同一组核心源文件。界面提供搜索、状态筛选、查询日期、按状态着色的只读台账、按选中行启用的增改删/借还按钮、历史与统计只读弹窗、菜单快捷键、状态栏和未保存星号。所有写操作先校验再调用既有公共 API，失败弹中文原因并保留输入和链表；具体映射见 [M3 桌面集成说明](m3/desktop-integration.md)。提交 `2dbc0dde`。
+- **菜单输入校验。** 顶层菜单空回车原先被 `promptChoice` 当成 0 而退出。改为显式 `emptyValue` 参数：默认空串为无效，只有筛选菜单传 1 表示全部；EOF 仍正常停止。新增 [test_console_menu.py](../tests/test_console_menu.py) 覆盖空行/非数字/超长数字、非法筛选、非法日期、空格规范化、增改删、重复借还、到期边界、历史不覆盖、排序统计和保存重载（4 个用例 OK）。提交 `1867da69`。
+- **Win32 集成调试。** 1) 资源脚本把清单类型写成符号 `RT_MANIFEST`，windres 生成成了字符串资源名，Common Controls v6 未启用；改数字类型 `1 24 "gui.manifest"` 后主题和表头正常。2) 通用模态表单初始标题空白，在 `WM_CREATE` 显式 `SetWindowTextW` 后正常。3) 状态列需设置 `clrText` 才稳定着色，绿/蓝/红与文字并存。4) 排序、日期切换和保存刷新后按编号恢复选中行，按钮状态随选中/状态更新。
+- **复测结果。** Windows + MinGW g++ 16.2.0 C++17 重新编译控制台、桌面版与五组 C++ 测试并全部通过：借还 86、台账 42、存储 30、统计 45、全流程 28，共 231 项断言。原有 Python 保存回归保持原状：`test_save_path` 3 项 OK、`test_storage_load` 4 项 OK、`test_storage_save` 3 项通过加 1 项预期的已知暂存名冲突失败；新增菜单回归 4 项 OK。桌面自测在隔离样例副本上经三次进程启动完成 56 个检查点，覆盖编辑空名称、重复编号、非法日期、日期倒序、借出/归还、保存重启、逾期、历史、统计、名称降序、搜索、逾期筛选、删除无历史器材、拒绝删除有历史器材及未保存退出确认；截图见 [docs/m3/images](m3/images/)，步骤见 [M3 集成测试用例表](../tests/cases-integration.md)。
+- **最终归档。** 发布静态链接桌面版与控制台版，把本人编写的说明、测试用例、报告、源码包等资料整理到交付目录；按用户提供的课程设计报告模板章节编排 21 页 [设计报告 PDF](m3/report.pdf)，更新 [README](../README.md) 导航、构建/复测说明与本人 [分工贡献](contributions.md) 条目。最终提交由 `m3-final` 标签定位，交付材料校验见 [release.md](m3/release.md)。本轮 M3 编码、测试、文档与本地复测由 DeepSeek Harness 编程助手辅助完成，提交信息和本日志均如实记录 AI 用途。
+
 ## 2026-12-28 @ElementaryEunectes 借还设计稿与历史核对
 
 - 补 [借还模块设计](m1/system-design/ElementaryEunectes.md)：状态由 `returnedOn` 是否为空推导；借出按“字段 → 日期先后 → 器材存在 → 未归还记录”的顺序校验；归还只写当前未归还记录的 `returnedOn`；历史按 `loanHead` 顺序复制，校验失败不动 `rows`。

@@ -1,95 +1,409 @@
-# 开发日志
+# 全员开发日志｜审阅稿
 
-## 2026-12-29 主窗口、控制台与集成测试（组长负责范围）
+按 Git 作者时间（北京时间）倒序排列。新记录放在下方第一条之前，同日沿用日期标题。四条 Codex 署名提交单列于文末。
 
-- **基线与范围。** 本地从 `593ca2e` 快进至 `c56685e`，同步 @rstqxq 的[存储测试记录](../tests/cases-storage.md)。本轮仅改两个入口、桌面清单、菜单测试及相关文档，未改四位组员负责的业务实现。
-- **窗口缩小时的布局。** 原布局分别从左右定位日期与文件按钮，两端在 1120 逻辑像素宽时已发生重叠。保留 980 的最小宽度，空间不足时把文件操作移到下一行，七个操作按钮按可用宽度排列。末列也随窗口缩小。清单改为系统 DPI 感知，与启动时一次读取 DPI 的实现一致。测量数据见[调试记录 D06、D07](m3/debug-cases.md)。
-- **如何保护未保存的记录。** 若先要求确认再读文件，输入错误路径也会触发放弃提示。因此先读入临时数据，读取失败直接返回。仅在新文件有效且原数据已修改时询问，明确输入 Y 才切换。取消时释放临时链表，确认时交换两个头指针并释放旧链表。保存失败保留提示。菜单 0 同样确认，输入流结束时仍退出，程序不会自动保存。
-- **输入校验。** 旧版允许在没有有效文件时新增，之后无法保存。现要求先加载再修改或排序。筛选菜单删除对 0 的特殊放行，空行仍默认全部。窗口、清单和控制台统一使用完整项目名。
-- **构建与复测。** Windows、MinGW g++ 16.2.0、C++17。首次按中文绝对路径链接目标文件失败，改用相对路径后成功。另用 -O2 -static 分别构建两个入口并重跑 Python 用例。五组 C++ 共 231 项断言通过。菜单旧版 4/9，新版 9/9。路径 3/3、加载 4/4、保存 3/4，合计 19/20，余下 1 项为同名暂存文件冲突。桌面本轮仅测布局，12 月 28 日的 56 个检查点未全量重跑。
-- **AI 辅助。** 组长提出范围与交付要求，Codex 辅助定位问题、修改界面与控制台、编写回归用例、运行对照测试并起草[桌面开发说明](m3/desktop-development.md)与日志。上述改动待组员复核，不计作已提交的个人成果。
+## 2026-12-29
 
-## 2026-12-28 @xiaoxiongx0805-lgtm M3 主窗口、菜单校验与模块集成
+### 15:52:15 · xiaoxiongx0805-lgtm · [09eba67](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/09eba6775f97fc3923db99aca807c399145fc712)
 
-- **桌面入口落地。** M1 拟用的 Qt Widgets 在本机没有工具链，M3 改用 Windows 自带 Win32 Common Controls，新增 [gui_main.cpp](../src/gui_main.cpp)、[gui.manifest](../src/gui.manifest) 与 [gui.rc](../src/gui.rc)，CMake 增加 Windows 桌面目标并复用同一组核心源文件。界面提供搜索、状态筛选、查询日期、按状态着色的只读台账、按选中行启用的增改删/借还按钮、历史与统计只读弹窗、菜单快捷键、状态栏和未保存星号。所有写操作先校验再调用既有公共 API，失败弹中文原因并保留输入和链表；提交 `2dbc0dde`。
-- **菜单输入校验。** 顶层菜单空回车原先被 `promptChoice` 当成 0 而退出。改为显式 `emptyValue` 参数：默认空串为无效，只有筛选菜单传 1 表示全部；EOF 仍正常停止。新增 [test_console_menu.py](../tests/test_console_menu.py) 覆盖空行/非数字/超长数字、非法筛选、非法日期、空格规范化、增改删、重复借还、到期边界、历史不覆盖、排序统计和保存重载（4 个用例 OK）。提交 `1867da69`。
-- **Win32 集成调试。** 1) 资源脚本把清单类型写成符号 `RT_MANIFEST`，windres 生成成了字符串资源名，Common Controls v6 未启用；改数字类型 `1 24 "gui.manifest"` 后主题和表头正常。2) 通用模态表单初始标题空白，在 `WM_CREATE` 显式 `SetWindowTextW` 后正常。3) 状态列需设置 `clrText` 才稳定着色，绿/蓝/红与文字并存。4) 排序、日期切换和保存刷新后按编号恢复选中行，按钮状态随选中/状态更新。
-- **复测结果。** Windows + MinGW g++ 16.2.0 C++17 重新编译控制台、桌面版与五组 C++ 测试并全部通过：借还 86、台账 42、存储 30、统计 45、全流程 28，共 231 项断言。原有 Python 保存回归保持原状：`test_save_path` 3 项 OK、`test_storage_load` 4 项 OK、`test_storage_save` 3 项通过加 1 项预期的已知暂存名冲突失败；新增菜单回归 4 项 OK。桌面自测在隔离样例副本上经三次进程启动完成 56 个检查点，覆盖编辑空名称、重复编号、非法日期、日期倒序、借出/归还、保存重启、逾期、历史、统计、名称降序、搜索、逾期筛选、删除无历史器材、拒绝删除有历史器材及未保存退出确认；截图见 [docs/m3/images](m3/images/)，步骤见 [M3 集成测试用例表](../tests/cases-integration.md)。
+fix(m3): 修复窄窗口控件重叠和控制台未保存修改丢失，补充回归测试与桌面开发记录
 
+同步存储用例后对照旧版复现窄窗口裁切、重载丢失和未加载仍可编辑。文件按钮换行，七个操作按钮共享可用宽度。控制台先验证候选文件，确认后交换链表。新增 5 项菜单测试由旧版全部失败变为全部通过。09eba67 包含 Codex 辅助改动，实际系统缩放仍待检查。
 
-## 2026-12-28 @ElementaryEunectes 借还设计稿与历史核对
+涉及文件（节选）　contributions.md、dev-log.md、debug-cases.md 等 9 个文件
 
-- 补 [借还模块设计](m1/system-design/ElementaryEunectes.md)：状态由 `returnedOn` 是否为空推导；借出按“字段 → 日期先后 → 器材存在 → 未归还记录”的顺序校验；归还只写当前未归还记录的 `returnedOn`；历史按 `loanHead` 顺序复制，校验失败不动 `rows`。
-- [test_flow.cpp](../tests/test_flow.cpp) 在保存重载之后补“核对历史”的断言：已归还的 A01 再次归还返回 `NotBorrowed` 且原 `returnedOn` 保持 2026-12-06；再次借出并归还后历史两条，顺序为 U01（12-01 借、12-06 还）、U07（12-07 借、12-09 还）；再次保存重载，两条记录都还在。流程测试从 19 项增至 28 项。
-- [cases-loans.md](../tests/cases-loans.md) 的断言数由 79 改为 86（第 8 组“编号边界与历史副本”漏记），删掉对仓库里已不存在的 `tests/test_loans_run.txt` 的引用，修正 L-09、L-10 里竖线转义多写的一个反斜杠。
+### 14:08:56 · rstqxq · [c56685e](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/c56685ed58821d4c1f44bba434e29ff8e37641fd)
 
-## 2026-12-27 @una-DmeuY 查询、排序与统计测试补充
+docs(storage): 补充读写用例和失败重试记录，区分内存修改与磁盘结果
 
-- 扩充 [test_reports.cpp](../tests/test_reports.cpp)：补充空链表/单节点排序、同名器材升序/降序稳定性、空器材链表分类统计，以及同一器材“已归还 + 未归还”两条借用记录并存时的状态判定和排序后逾期列表顺序。测试从 36 项增至 45 项，MSVC C++17 下输出 `通过 45 项，失败 0 项`。
-- 新增 [测试用例表](../tests/cases-reports.md)，按 8 组用例记录查询、关键字匹配、错误输出保留、排序稳定性、分类统计、到期当天/次日与多条借用记录；README 文件导航补充本模块入口。
-- 相关提交 `3c2325f`（测试）、`299e657`（用例表与设计稿）。
+c56685e 补充 macOS 副本的写入受限与重试记录。单次内存归还成功不能证明磁盘已更新，需要重新打开核对。额外对照表明非法 UTF-8、部分控制字符及已结束借期重叠仍可能被接受。该提交只修改测试文档，未修复存储实现。
 
-## 2026-12-27  @xiaoxiongx0805-lgtm M2 控制台保存路径修复与 M2 归档
-- 复现：打开有效文件后，菜单 1 加载不存在的文件，再用菜单 12 保存。旧版保留了原台账，却在错误路径创建了文件。若加载的是格式错误的已有文件，保存还会覆盖该文件。
-- 原因与修改：控制台在调用 `loadData` 前就改写了 `dataPath`。现在启动参数和菜单输入都只在读取成功后成为保存目标。首次加载成功前，菜单 12 提示先加载文件。
-- 在临时目录运行 [保存路径回归测试](../tests/test_save_path.py)，命令为 `python tests/test_save_path.py build/equipment_loan.exe`。原版 3 项中 2 项失败，修复后 3 项全通过，覆盖失败后保留旧路径、没有有效路径时拒绝写入、成功切换后写回新文件。
-- 使用 Windows g++ C++17 复测原有五组测试，借还 86 项、台账 42 项、存储 30 项、统计 36 项、流程 19 项全部通过。
-- 将 [`m2-core`](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/releases/tag/m2-core) 标在了 12 月 27 日的 `3006941`。该版本包括手写单链表、文件加载与保存、查询和增删改，验证保存后能重新加载。
+涉及文件（节选）　cases-storage.md
 
-## 2026-12-26 器材台账文档归档
+### 00:10:10 · xiaoxiongx0805-lgtm · [593ca2e](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/593ca2e80c464238d985792a698b1da6f0177844)
 
-- 完善器材台账模块的文档入口：README 文件导航新增 M1 设计稿、M2 数据结构说明和台账测试用例表链接，贡献表登记 @XieShuLeaf 已完成的构建修复、测试和设计文档。
-- 设计稿记录单链表结构、编号查重、增删改流程、借用历史限制和测试映射；数据结构说明记录结点、函数行为、复杂度和边界情况。台账单元测试现为 6 组 42 项，五组测试合计 213 项通过。
+删除失效链接
 
-## 2026-12-25 @xiaoxiongx0805-lgtm M1 归档与 M2 控制台复测
+涉及文件（节选）　README.md、dev-log.md
 
-- 将 [`m1-design`](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/tree/m1-design) 标在 12 月 23 日的 `7e47f8d`。该版本包含场景说明、五人分工、功能模块图、数据格式和样例。后续补充的个人设计稿见[当前设计目录](m1/system-design/)。
-- Codex 在 Windows 临时目录中解压 `e6dd158` 的源码，使用 g++ 16.2.0 和 C++17 运行 [tests/run-tests.bat](../tests/run-tests.bat)。借还、台账、存储、统计、完整流程五组均通过，其中台账 42 项、统计 36 项、完整流程 19 项。
-- 流程测试确认 A01 在应还日当天仍为借出中，次日进入逾期列表。归还并保存重载后，A01 恢复在库，借用历史仍可查询，A04 的原有历史也保留。
-- 本轮只验证自动化测试。下一步按[分工建议](contributions.md#下一步分工建议)在控制台手动走一遍菜单，核对输入提示、增删改查和重启后的数据。
-## 2026-12-24 至 25 日 @XieShuLeaf 编译修复与台账测试
+### 00:01:06 · xiaoxiongx0805-lgtm · [212a511](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/212a51165ff387496186517f3addfc0f73070e89)
 
-- **中文源码编译失败。** 据 `9087861` 的提交记录，MSVC 按系统默认代码页读取 UTF-8 源码时出现 C4819 警告，部分中文内容导致编译失败。在 [CMakeLists.txt](../CMakeLists.txt) 中为主程序和五个测试目标统一添加 `/utf-8`。该提交记录的 Release 构建成功，扩充台账用例前的五组测试共 201 项通过。
-- **补测删除与输入边界。** `afe4616` 扩充[台账测试](../tests/test_inventory.cpp)，覆盖空链表、删除唯一结点、16 位编号和空类别。器材即使已经归还，只要存在借用历史，删除仍应返回 `HasLoanHistory`。无历史记录的器材可正常删除。
-- **整理复测依据。** `e6dd158` 补充[台账测试用例表](../tests/cases-inventory.md)，按 I-01 至 I-23 列出前置条件、操作、预期结果和实测结果。
+Update contributions.md
 
-## 2026-12-23 @una-DmeuY 排序、分类统计与逾期筛选 M1 设计
+移除早期报告与交付清单，保留桌面测试截图。
 
-- 新增 [排序、分类统计与逾期筛选模块设计](m1/system-design/una-dmeuY.md)，记录 `queryEquipment`、`sortEquipment`、`countByCategory` 的数据与状态约定、排序算法、逾期筛选边界和测试映射；公共接口以 [project_api.hpp](../include/equipment/project_api.hpp) 为准。
-- 状态不由 `Equipment` 保存，而是由“该器材 `returnedOn` 为空的借用记录 + 查询日期”推导：无未归还记录为在库，`dueOn < asOf` 为已逾期，`dueOn == asOf` 仍为借出中。`Borrowed` 与 `Overdue` 筛选互斥，逾期筛选复用 `queryEquipment(..., StatusFilter::Overdue, asOf, ...)`。
-- 排序采用单链表归并排序，只重接 `next` 指针，关键字相等时取左段以保持稳定；分类统计用 `std::map` 让类别按字符串升序，`available`、`borrowed`、`overdue` 三列互斥。
-- 对照 [test_reports.cpp](../tests/test_reports.cpp) 的查询、排序、统计三组用例，确认“相同排序值、空结果、到期当天”均有断言；在 MSVC C++17 下运行 `test_reports` 通过 36 项。
-- 相关提交 `3a0b867`（设计稿）；贡献表已更新。
+涉及文件（节选）　README.md、contributions.md、dev-log.md 等 10 个文件
 
-## 2026-12-23 @xiaoxiongx0805-lgtm 控制台基线复查
+## 2026-12-28
 
-- 核对借还模块 [PR #1](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/pull/1)。PR 已关闭，其提交 `19b4108` 与 `main` 上的 `b14257d` 补丁一致。当前控制台基线为 `cbbdbb8`。
-- 在 Windows 上用 `g++` 按 C++17 编译控制台程序，并运行 [Windows 测试脚本](../tests/run-tests.bat)。借还、台账、存储、统计和完整流程五组测试全部通过。完整流程组 19 项通过，覆盖加载样例、借出、逾期边界、归还、保存重载和历史查询。
-- 总体设计移到 [xiaoxiongxiong.md](m1/system-design/xiaoxiongxiong.md)，README、数据与接口约定和流程测试注释中的路径同步更新。相关提交 `745d373`、`ab22507`。
-- 当前可复测的版本为控制台版。Qt 界面集成与 Windows 发布包仍待完成。
+### 21:50:36 · xiaoxiongx0805-lgtm · [addd4d4](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/addd4d4b0b9e6ea77b7b95ab30534fbaa89c9369)
 
-## 2026-12-23 @ElementaryEunectes 其余模块控制台版
+docs(m3): 暂缓 m3-final，标注为本人进度归档
 
-其余模块暂未有人提交，按同一份 project_api.hpp 补了 reference 实现，接口原样不动。
+2afc0e3 曾加入报告，本次将其定位为进度归档。
 
-- inventory.cpp：新增校验编号、名称、类别后尾插，编号查重返回 DuplicateId；修改只动名称与类别；删除先看有没有借用记录（HasLoanHistory），摘链分删头和删中间/尾。
-- storage.cpp：版本行、区段顺序、字段数、字段值、编号重复、借用引用不存在器材、同一器材多条未归还都按行号报 InvalidFileFormat，缺区段报末行下一行；先读入临时 ProjectData，全部通过才替换当前数据。保存写同目录 .tmp，成功后用 MoveFileExW 替换目标文件。
-- reports.cpp：状态统一由未归还记录和 asOf 推导，dueOn == asOf 仍是借出中；关键字匹配编号或名称，区分大小写；排序用单链表归并排序，键相等取左段保持稳定；分类统计三列互斥、类别升序。
-- main.cpp：控制台菜单。命令解析原来只认一位数字，菜单 11 选不进去，改成最多三位数字后正常；输入统一去首尾空格和 Tab 再交给业务函数。
-- 新增 internal.hpp 放共用的校验与查找，loans.cpp 改成调用它。新增 test_inventory、test_storage、test_reports、test_flow，tests/run-tests.sh 一次跑完，合计 201 项断言通过。
+涉及文件（节选）　README.md、dev-log.md、desktop-integration.md 等 6 个文件
 
-## 2026-12-22 @ElementaryEunectes 借还模块
+### 21:46:44 · xiaoxiongx0805-lgtm · [2afc0e3](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/2afc0e3aa46c47f977fdffca2957b8a09cd2d620)
 
-按 `docs/m1/data-and-api.md` 与 `include/equipment/project_api.hpp` 实现 `src/loans.cpp`。
+docs(m3): 归档桌面集成说明、测试用例、设计报告与交付清单
 
-**状态判定。** `Loan` 没有状态字段，是否借出中只能由未归还记录推导：`equipmentId` 相同且 `returnedOn` 为空。借出前的查重、归还时的定位都要遍历 `loanHead` 找到这条记录，不能只看器材本身。同一器材最多一条未归还记录，这个约束不写进结构体，靠 `borrowEquipment`、`returnEquipment` 和加载时的校验共同维持。
+涉及文件（节选）　README.md、contributions.md、dev-log.md 等 17 个文件
 
-**归还。** `returnEquipment` 查找 `returnedOn` 为空的记录并填写归还日期；找不到时返回 `NotBorrowed`。接口的 `Error` 枚举没有单独的“重复归还”，考虑过归入 `AlreadyBorrowed`，但那是借出方向的错误码，语义不对，最后与“从未借出”统一为 `NotBorrowed`，界面需要区分时可以先用 `getLoanHistory` 看有没有记录。这里容易写错的是“取该器材最后一条记录并写入归还日期”：第一次归还后记录已经有 `returnedOn`，第二次调用仍会命中同一条并覆盖原归还日期，历史就被改坏了。按 `returnedOn` 为空查找才能保证重复归还不会改动已有记录。
+### 21:44:27 · xiaoxiongx0805-lgtm · [2dbc0dd](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/2dbc0dde94b892ad7bcccfedb92a496ee75b25ef)
 
-**校验顺序。** 借出依次校验编号格式、借用人代号、日期格式与先后，再查器材是否存在、是否已有未归还记录。编号格式合法但查不到返回 `EquipmentNotFound`，格式不对返回 `InvalidField`；应还早于借出、归还早于借出都返回 `InvalidDate`。日期直接按字符串比较，前提是 `isValidDate` 已保证定长补零格式，否则（例如 `2026-2-3` 这种未补零的输入）比较结果不可靠，所以日期格式校验必须在先后比较之前。
+feat(gui): 用 Win32 桌面界面接通本人负责的主窗口与集成
 
-**历史查询。** 文档要求参数校验失败时保留调用方原有的 `rows`，因此 `rows.clear()` 只能放在编号与器材校验之后；写在函数开头的话，器材不存在时输出向量就被清空了。返回顺序按 `loanHead` 的遍历顺序，不按日期重排。
+M1 拟用 Qt，开发机缺少该工具链，桌面版采用 Win32 公共控件。主窗口复用原有业务函数，三次启动的 56 项检查记录在集成用例中。
 
-**公共函数。** `isValidDate`、`clear` 在头文件里属于公共操作，目录规划没有指定文件，暂放 `src/common.cpp`。如果组长已在其他文件实现，删除 `src/common.cpp` 并调整编译列表即可。
+涉及文件（节选）　.gitignore、CMakeLists.txt、gui.manifest 等 5 个文件
 
-**测试。** `tests/test_loans.cpp` 共 25 条用例、79 项断言，覆盖日期边界（2024/2000/2023/1900 年的 2 月 29 日、0000 年、未补零月份）、同日借还、重复借出与重复归还、归还后再借、历史顺序，以及校验失败时 `rows` 保持不变。`tests/run-tests.sh` 一条命令完成编译和运行。
+### 21:44:03 · xiaoxiongx0805-lgtm · [1867da6](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/1867da6900051c183494fc79b8d354b7b4617322)
+
+fix(console): 空白菜单输入不再误退出，补充菜单回归测试
+
+主菜单空回车被当成退出。入口改为分别处理主菜单与筛选的默认值。
+
+涉及文件（节选）　main.cpp、test_console_menu.py
+
+### 19:11:38 · ElementaryEunectes · [9556eac](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/9556eac4ae00f7254a49b119000132908ed43454)
+
+test(loans): 核对历史记录的集成断言并修正用例表
+
+补充模块设计并复核保存重载后的历史。重复归还应保持原归还日，再次借出归还后两条记录均需保留。9556eac 将完整流程断言从 19 增至 28，同时修正借还用例表中失效的引用和数量。
+
+涉及文件（节选）　dev-log.md、cases-loans.md、test_flow.cpp
+
+### 18:08:23 · ElementaryEunectes · [69f2269](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/69f2269f41df8397eb64ea837bc33759ff68be37)
+
+docs(loans): 补借还模块 M1 设计
+
+涉及文件（节选）　ElementaryEunectes.md
+
+### 15:15:37 · rstqxq · [9a55763](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/9a55763907f1b78909ead2a6a30bbfb5602498b5)
+
+test(storage): 通过重启核对落盘结果，复现同名临时文件被移走的问题
+
+保存测试通过重启核对文件，发现固定 .tmp 名会覆盖同名普通文件。9a55763 将该问题标记为预期失败。
+
+涉及文件（节选）　test_storage_save.py
+
+### 15:13:29 · rstqxq · [dea80b0](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/dea80b077297df8b2d43914792ffbe335d3c0d98)
+
+test(storage): 验证加载出错时保留未保存修改和原文件路径
+
+先修改内存再加载错误文件，检查旧历史、未保存名称与保存路径是否同时保留。
+
+涉及文件（节选）　test_storage_load.py
+
+## 2026-12-27
+
+### 20:23:12 · rstqxq · [f65aced](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/f65aced1bc576779f03bfcfe393a7cd684b1a151)
+
+docs(storage): 补充读写调用图，明确加载失败后链表和保存路径的归属
+
+调用图划分职责，文件模块保护链表，入口维护路径。
+
+涉及文件（节选）　rstqxq.md
+
+### 20:22:33 · rstqxq · [b73304e](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/b73304e7b67215c189bd99f1697f3e71ef5c79c1)
+
+test(storage): 增加只差末尾竖线的正反例和空台账，区分空字段与缺列
+
+构造末尾只差一个竖线的两份数据。未还日期为空仍需五列，缺少分隔符则少一列。空台账另作合法样例。
+
+涉及文件（节选）　bad.txt、empty.txt、valid.txt
+
+### 11:57:10 · una-DmeuY · [8da6c01](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/8da6c018088d982cde98db4dee205b67e488d4d0)
+
+docs(reports): 更新测试贡献记录与模块导航
+
+涉及文件（节选）　README.md、contributions.md、dev-log.md
+
+### 11:56:37 · una-DmeuY · [299e657](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/299e65758786cf1718cca5068055e912a5cc5cfc)
+
+docs(reports): 增加测试用例表并更新设计稿测试覆盖
+
+涉及文件（节选）　una-dmeuY.md、cases-reports.md
+
+### 11:55:38 · una-DmeuY · [3c2325f](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/3c2325f2d3939f0b54a2c3421c9a7d1376007820)
+
+test(reports): 补充空链表、同名排序和多条借用记录边界
+
+在空链表、单结点、同名升降序和多笔历史条件下复测。统计断言从 36 增至 45，补用例表和导航。已有审查指出，若只在类别匹配时检查数量，漏掉类别可能不触发失败。此项仍需补充存在性断言。
+
+涉及文件（节选）　test_reports.cpp
+
+### 10:30:20 · xiaoxiongx0805-lgtm · [ec4f5ae](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/ec4f5aee3b39fc51f5c10e04ed6f053258a777bb)
+
+Update README.md
+
+涉及文件（节选）　README.md
+
+### 10:28:31 · xiaoxiongx0805-lgtm · [67a3111](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/67a31114cf147f64298c573f2cbd4c7be319a260)
+
+Update dev-log.md
+
+涉及文件（节选）　dev-log.md
+
+### 10:10:06 · xiaoxiongx0805-lgtm（合并） · [6c45712](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/6c457125d47f9b938fdac2d39419f016a8e97631)
+
+Merge pull request #2 from xiaoxiongx0805-lgtm/fix/m2-save-path
+
+补充运行说明并合入路径修复。旧版加载 B 失败后可能向 B 写回 A 的内容。修复提交 3006941 署名 Codex，合并提交 6c45712 的文件树与 M2 一致。组长负责集成与说明。 合并记录不重复计入个人提交次数。
+
+### 09:50:54 · xiaoxiongx0805-lgtm · [ee622f6](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/ee622f68ca125b1aa1cee50b473d2eef7a0f6106)
+
+Delete readmereadme
+
+涉及文件（节选）　readmereadme
+
+## 2026-12-26
+
+### 10:40:38 · XieShuLeaf · [6f84ca0](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/6f84ca00d09b78f9e86515f24eee6533c1871a5f)
+
+完善器材台账文档导航与个人贡献记录
+
+补齐文档入口和贡献记录。台账回归共 42 项通过，最终打包仍待确认。
+
+涉及文件（节选）　README.md、contributions.md、dev-log.md
+
+## 2026-12-25
+
+### 13:46:43 · XieShuLeaf · [57f167c](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/57f167c2081df4a825fbb484c6fd30104b7de19d)
+
+补充器材台账M1模块设计与M2数据结构说明
+
+补充链表结构和首尾结点处理。inventory.cpp 初始版本出自 cbbdbb8。
+
+涉及文件（节选）　XieShuLeaf.md、equipment-ledger.md
+
+### 12:33:09 · XieShuLeaf · [e6dd158](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/e6dd158405d1099adbf8cb25108edbaf70b79f68)
+
+补充器材台账模块测试用例表
+
+将台账边界输入与预期整理为测试用例表。
+
+涉及文件（节选）　cases-inventory.md
+
+## 2026-12-24
+
+### 22:15:22 · XieShuLeaf · [afe4616](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/afe4616b2a746e5c9a838db053d7a7010124b4f0)
+
+扩充器材台账边界测试：空链表、编号边界和历史记录限制
+
+增加空链表、编号长度和历史记录限制测试，区分“已归还”和“可删除”。
+
+涉及文件（节选）　test_inventory.cpp
+
+### 21:13:43 · XieShuLeaf · [9087861](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/908786147c0e18a3bd56b6abe227875c7ae42c29)
+
+修复 MSVC 下中文源码编译失败，为构建目标添加 /utf-8
+
+MSVC 依赖系统代码页时出现 C4819，中文源码可能无法编译。9087861 为构建目标指定 /utf-8。
+
+涉及文件（节选）　CMakeLists.txt
+
+### 21:03:02 · XieShuLeaf · [ee749fd](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/ee749fdb8f7b65138b08fe0bc799f33455ca0b7e)
+
+Update README.md
+
+涉及文件（节选）　README.md
+
+### 14:58:42 · xiaoxiongx0805-lgtm · [da6ba0b](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/da6ba0b579de7cfb6fe570448c54cf2fd1c1a7f9)
+
+Update README.md
+
+涉及文件（节选）　README.md
+
+## 2026-12-23
+
+### 23:01:40 · una-DmeuY · [188316b](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/188316bc4b012b5f0ed6c3766becc2d4d878efc0)
+
+docs(m1): 记录排序统计模块设计贡献与开发日志
+
+涉及文件（节选）　contributions.md、dev-log.md
+
+### 23:01:13 · una-DmeuY · [3a0b867](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/3a0b8672e21c92eb2bf37a2cfcc78e2f0f67b651)
+
+docs(m1): 增加排序、分类统计与逾期筛选模块设计
+
+说明查询、稳定归并排序、分类统计和逾期的统一规则。未还且应还日早于查询日才算逾期，同名器材排序要保留原顺序。
+
+涉及文件（节选）　una-dmeuY.md
+
+### 22:25:22 · xiaoxiongx0805-lgtm · [9d84cf3](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/9d84cf3f06ac09e788501ad7415ec30c6c856f98)
+
+Update README.md
+
+涉及文件（节选）　README.md
+
+### 22:00:18 · xiaoxiongx0805-lgtm · [ab22507](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/ab22507f832db432591136ab2d429a7db6493e42)
+
+Update references to xiaoxiongxiong.md
+
+个人设计稿改名后同步更新导航。
+
+涉及文件（节选）　README.md、data-and-api.md、test_flow.cpp
+
+### 22:00:00 · xiaoxiongx0805-lgtm · [745d373](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/745d373c16fc12f08693d1efc3883ef703d92d0b)
+
+Rename 小熊熊.md to xiaoxiongxiong.md
+
+涉及文件（节选）　xiaoxiongxiong.md、212.md"
+
+### 21:44:19 · ElementaryEunectes · [cbbdbb8](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/cbbdbb8c97cadf2e4b7657f6dff850919fda2ed0)
+
+feat: 补齐台账、文件、统计模块与控制台菜单
+
+补齐台账、存储、报表、控制台和初始测试。按北京时间两次提交均为 12 月 23 日。
+
+涉及文件（节选）　CMakeLists.txt、README.md、dev-log.md 等 17 个文件
+
+### 21:44:15 · ElementaryEunectes · [b14257d](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/b14257df4422442cfc145d8561e7e3072dc14f42)
+
+feat(loans): 实现借出、归还和历史查询
+
+b14257d 实现借还与历史查询，借出前查找未归还记录，归还只更新对应结点。
+
+涉及文件（节选）　contributions.md、dev-log.md、common.cpp 等 8 个文件
+
+### 21:34:37 · xiaoxiongx0805-lgtm · [7e47f8d](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/7e47f8dd3a1057155ef50c6100e769d54864c78f)
+
+补充第五位组员的 GitHub 账号
+
+M1 标签对应本次提交。此后补交的设计稿按真实提交时间记录。
+
+涉及文件（节选）　README.md
+
+## 2026-12-22
+
+### 23:14:58 · xiaoxiongx0805-lgtm · [6c8753f](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/6c8753f67df14181adda3e82d231308d43c08cd8)
+
+更新小熊熊设计文档的导航链接
+
+涉及文件（节选）　README.md、data-and-api.md
+
+### 23:13:26 · xiaoxiongx0805-lgtm · [8334a7f](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/8334a7f736ad85dc302c0e376817320d8be0335f)
+
+Rename docs/m1/system-design.md to docs/m1/system-design/小熊熊.md
+
+涉及文件（节选）　system-design.md、212.md"
+
+### 23:10:42 · xiaoxiongx0805-lgtm · [d4a559b](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/d4a559bfe9e3a1e27ea9a27e04dcf243d8c63f98)
+
+组员看这个文件
+
+涉及文件（节选）　readmereadme
+
+### 22:57:36 · xiaoxiongx0805-lgtm · [c6a83aa](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/c6a83aa163c9a7827d66d6eefab318276eda0e06)
+
+Delete final-course-project-2026 directory
+
+涉及文件（节选）　README.md、sample-v1.txt、data-and-api.md 等 5 个文件
+
+### 22:55:23 · xiaoxiongx0805-lgtm · [c1ca177](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/c1ca177aa145cb40db110e122684a02c68adf57b)
+
+Rename sample-v1.txt to data/sample-v1.txt
+
+涉及文件（节选）　sample-v1.txt、sample-v1.txt
+
+### 22:54:54 · xiaoxiongx0805-lgtm · [fe76749](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/fe76749b1fb5d1467955df4462c1c38a1e205ad3)
+
+Rename project_api.hpp to include/equipment/project_api.hpp
+
+涉及文件（节选）　project_api.hpp、project_api.hpp
+
+### 22:54:19 · xiaoxiongx0805-lgtm · [d03daaa](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/d03daaaec8fe035ad248d30dc0c4bfe9f21118aa)
+
+Rename data-and-api.md to docs/m1/data-and-api.md
+
+涉及文件（节选）　data-and-api.md、data-and-api.md
+
+### 22:51:16 · xiaoxiongx0805-lgtm · [3b20a00](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/3b20a00049bfea2a8cbc04b9a393faef855e0c28)
+
+统一 M1 数据格式、接口与文件导航
+
+统一数据字段和公共接口，随后分别整理样例、头文件与数据说明的路径。
+
+涉及文件（节选）　README.md、data-and-api.md、project_api.hpp 等 4 个文件
+
+### 22:37:41 · xiaoxiongx0805-lgtm · [3e96fad](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/3e96fad20ae3e856b7da5537769b8a9bc3b7973c)
+
+Add files via upload
+
+涉及文件（节选）　README.md、sample-v1.txt、data-and-api.md 等 5 个文件
+
+## 2026-12-07
+
+### 17:23:09 · xiaoxiongx0805-lgtm · [c29704b](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/c29704b42b711e50432c3ab7293c70d5094079f7)
+
+在初步分工中补充第四位组员账号
+
+涉及文件（节选）　README.md
+
+### 16:51:19 · xiaoxiongx0805-lgtm · [8237f08](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/8237f0846e391e5ad276697f4a160e5a77030b18)
+
+更新器材借还系统方案和五人分工
+
+确定社团器材借还场景，记录团队协作计划与初步分工。
+
+涉及文件（节选）　README.md
+
+### 16:20:17 · xiaoxiongx0805-lgtm · [edde5d0](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/edde5d0cd5904e75e69f34bad5374e4f5d338af6)
+
+初始化课程设计协作说明和阶段计划
+
+涉及文件（节选）　README.md
+
+### 16:19:33 · xiaoxiongx0805-lgtm · [fc9a91d](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/fc9a91d959c21838bd03b880f4beb63e2c336b74)
+
+Initial commit
+
+涉及文件（节选）　README.md
+
+## 提交统计与复测说明
+
+2026 年 12 月 29 日 · 主分支 09eba67 · 按作者时间换算为北京时间。由 Codex 根据提交差异、测试和既有日志整理，供五人核对。下表统计非合并记录，文件移动、导航调整等是否有独立意义需结合实际修改判断。
+
+|账号|记录数|日期数|日期|
+|---|---:|---:|---|
+|xiaoxiongx0805-lgtm|28|7|12-07、12-22、12-23、12-24、12-27、12-28、12-29|
+|XieShuLeaf|6|3|12-24、12-25、12-26|
+|rstqxq|5|3|12-27、12-28、12-29|
+|ElementaryEunectes|4|2|12-23、12-28|
+|una-DmeuY|5|2|12-23、12-27|
+
+课程要求每人至少 6 次有意义提交，跨至少 3 天。按当前数量，rstqxq 还差 1 次，ElementaryEunectes 还差 2 次且需增加日期，una-DmeuY 还差 1 次且需增加日期。整理日志不会增加个人提交。
+
+本轮 Windows 对照结果为 C++ 231 项断言通过，Python 19 项通过、1 项预期失败。桌面测量使用模拟布局参数。各人需要核实手写范围、AI 辅助过程和本人实际运行环境。
+
+[仓库开发日志](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/blob/09eba67/docs/dev-log.md) · [调试记录](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/blob/09eba67/docs/m3/debug-cases.md) · [存储测试](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/blob/09eba67/tests/cases-storage.md)
+
+## 附录 · Codex 署名提交
+
+以下四条提交按时间倒序单列，不计入成员的个人提交次数。
+
+### 2026-12-27 09:59:40 · Codex · [3006941](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/300694117ed13aea2d5f3ca03b7a31db748592c2)
+
+fix(console): 仅在加载成功后切换保存路径，补充路径回归测试
+
+涉及文件（节选）　README.md、dev-log.md、main.cpp 等 4 个文件
+
+### 2026-12-25 13:38:37 · Codex · [d3609a2](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/d3609a2665a4c5a43261c77beb832bcd3ea53f79)
+
+docs: 补充台账测试、控制台复测记录与五人分工建议
+
+涉及文件（节选）　README.md、contributions.md、dev-log.md
+
+### 2026-12-23 22:07:46 · Codex · [67f5bf1](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/67f5bf1049f3abf6a1730f19d8b5b52d5c0a62c3)
+
+更新小组贡献表与控制台基线复查记录
+
+涉及文件（节选）　contributions.md、dev-log.md
+
+### 2026-12-22 22:17:18 · Codex · [8e7dee5](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/8e7dee5893484ee75a4bfbf1783749447848ec35)
+
+补充 M1 主窗口、功能模块和集成设计
+
+涉及文件（节选）　README.md、system-design.md

@@ -26,6 +26,12 @@ static void addLoan(ProjectData& d, const std::string& id, const std::string& bo
 static std::string ids(const std::vector<EquipmentRow>& rows) {
     std::string s; for (std::size_t i = 0; i < rows.size(); ++i) { if (i) s += ","; s += rows[i].item.id; } return s;
 }
+static const CategoryCount* findCategory(const std::vector<CategoryCount>& counts, const std::string& category) {
+    for (std::size_t i = 0; i < counts.size(); ++i) {
+        if (counts[i].category == category) return &counts[i];
+    }
+    return nullptr;
+}
 
 int main() {
     std::cout << "===== 查询、排序、统计单元测试 =====" << std::endl;
@@ -139,15 +145,31 @@ int main() {
     bool sorted = true;
     for (std::size_t i = 1; i < counts.size(); ++i) if (counts[i - 1].category > counts[i].category) sorted = false;
     check(sorted, "类别按字符串升序");
-    for (std::size_t i = 0; i < counts.size(); ++i) {
-        if (counts[i].category == "投影") check(counts[i].available == 1 && counts[i].borrowed == 0 && counts[i].overdue == 0, "投影：在库 1");
-        if (counts[i].category == "音频") check(counts[i].available == 1 && counts[i].borrowed == 0 && counts[i].overdue == 1, "音频：在库 1 逾期 1");
-        if (counts[i].category == "摄影") check(counts[i].available == 1 && counts[i].borrowed == 1 && counts[i].overdue == 0, "摄影：在库 1 借出中 1");
+    const CategoryCount* projection = findCategory(counts, "投影");
+    check(projection != nullptr, "统计结果包含投影类别");
+    if (projection != nullptr) {
+        check(projection->available == 1 && projection->borrowed == 0 && projection->overdue == 0,
+              "投影：在库 1");
+    }
+    const CategoryCount* audio = findCategory(counts, "音频");
+    check(audio != nullptr, "统计结果包含音频类别");
+    if (audio != nullptr) {
+        check(audio->available == 1 && audio->borrowed == 0 && audio->overdue == 1,
+              "音频：在库 1 逾期 1");
+    }
+    const CategoryCount* photo = findCategory(counts, "摄影");
+    check(photo != nullptr, "统计结果包含摄影类别");
+    if (photo != nullptr) {
+        check(photo->available == 1 && photo->borrowed == 1 && photo->overdue == 0,
+              "摄影：在库 1 借出中 1");
     }
     r = countByCategory(c, "2026-12-05", counts);
     check(r.error == Error::None, "12-05 统计成功");
-    for (std::size_t i = 0; i < counts.size(); ++i) {
-        if (counts[i].category == "音频") check(counts[i].borrowed == 1 && counts[i].overdue == 0, "12-05 时音频：借出中 1 逾期 0（到期当天）");
+    const CategoryCount* audioOnDue = findCategory(counts, "音频");
+    check(audioOnDue != nullptr, "12-05 统计结果包含音频类别");
+    if (audioOnDue != nullptr) {
+        check(audioOnDue->borrowed == 1 && audioOnDue->overdue == 0,
+              "12-05 时音频：借出中 1 逾期 0（到期当天）");
     }
     counts.assign(2, CategoryCount());
     r = countByCategory(c, "bad", counts);

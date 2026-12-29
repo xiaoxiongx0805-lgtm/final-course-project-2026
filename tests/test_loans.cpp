@@ -354,6 +354,71 @@ int main() {
         clear(data);
     }
 
+    /* ---------------- [9] 多器材交替借还与重复归还不改写历史 ---------------- */
+    std::cout << "\n[9] 多器材交替借还与重复归还" << std::endl;
+    {
+        ProjectData data;
+        appendEquipment(data, "A01", "投影仪", "投影");
+        appendEquipment(data, "A02", "麦克风", "音频");
+        Result r = borrowEquipment(data, "A01", "U01", "2026-12-01", "2026-12-05");
+        check(r.error == Error::None, "A01 借给 U01");
+        r = borrowEquipment(data, "A02", "U02", "2026-12-02", "2026-12-06");
+        check(r.error == Error::None, "A02 借给 U02");
+        r = returnEquipment(data, "A01", "2026-12-04");
+        check(r.error == Error::None, "A01 提前归还");
+        r = returnEquipment(data, "A01", "2026-12-08");
+        check(r.error == Error::NotBorrowed, "A01 重复归还被拒");
+        std::vector<Loan> rows;
+        r = getLoanHistory(data, "A01", rows);
+        check(rows.size() == 1 && rows[0].returnedOn == "2026-12-04", "重复归还后 A01 原归还日期不变");
+        r = getLoanHistory(data, "A02", rows);
+        check(rows.size() == 1 && rows[0].returnedOn.empty(), "A02 仍为未归还");
+        r = borrowEquipment(data, "A01", "U05", "2026-12-05", "2026-12-08");
+        check(r.error == Error::None, "A01 归还后再借给 U05");
+        r = returnEquipment(data, "A02", "2026-12-06");
+        check(r.error == Error::None, "A02 归还");
+        r = returnEquipment(data, "A01", "2026-12-07");
+        check(r.error == Error::None, "A01 第二次归还");
+        r = getLoanHistory(data, "A01", rows);
+        check(rows.size() == 2 && rows[0].borrowerCode == "U01" && rows[0].returnedOn == "2026-12-04"
+                  && rows[1].borrowerCode == "U05" && rows[1].returnedOn == "2026-12-07",
+              "A01 两次记录按顺序，归还日期互不影响");
+        r = getLoanHistory(data, "A02", rows);
+        check(rows.size() == 1 && rows[0].borrowerCode == "U02" && rows[0].returnedOn == "2026-12-06",
+              "A02 历史仍只有自己的一条");
+        int total = 0;
+        for (const LoanNode* n = data.loanHead; n != nullptr; n = n->next) {
+            ++total;
+        }
+        check(total == 3, "借用链表共 3 条记录");
+        clear(data);
+    }
+
+    /* ---------------- [10] 历史借期重叠（P2-03 口径：不按区间重叠拒绝） ---------------- */
+    std::cout << "\n[10] 历史借期重叠" << std::endl;
+    {
+        ProjectData data;
+        appendEquipment(data, "A01", "投影仪", "投影");
+        Result r = borrowEquipment(data, "A01", "U01", "2026-12-01", "2026-12-10");
+        check(r.error == Error::None, "第一条借出成功（应还 12-10）");
+        r = returnEquipment(data, "A01", "2026-12-03");
+        check(r.error == Error::None, "第一条提前归还");
+        std::vector<Loan> rows;
+        r = getLoanHistory(data, "A01", rows);
+        check(r.error == Error::None && rows.size() == 1 && rows[0].returnedOn == "2026-12-03",
+              "归还后再借之前历史 1 条已归还");
+        r = borrowEquipment(data, "A01", "U02", "2026-12-04", "2026-12-08");
+        check(r.error == Error::None, "前一条应还日期之前再次借出，允许");
+        r = returnEquipment(data, "A01", "2026-12-05");
+        check(r.error == Error::None, "第二条归还成功");
+        r = getLoanHistory(data, "A01", rows);
+        check(r.error == Error::None && rows.size() == 2 && rows[0].borrowedOn == "2026-12-01"
+                  && rows[1].borrowedOn == "2026-12-04" && rows[1].returnedOn == "2026-12-05"
+                  && rows[0].returnedOn == "2026-12-03",
+              "两条已归还记录按顺序保留，借期可比前一条应还日期早");
+        clear(data);
+    }
+
     std::cout << "\n===== 测试结束：通过 " << g_pass << " 项，失败 " << g_fail
               << " 项 =====" << std::endl;
     return g_fail == 0 ? 0 : 1;

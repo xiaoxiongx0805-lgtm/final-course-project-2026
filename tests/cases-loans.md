@@ -2,7 +2,7 @@
 
 被测：`src/loans.cpp`（`borrowEquipment` / `returnEquipment` / `getLoanHistory`）、
 `src/common.cpp`（`isValidDate` / `clear`）
-测试代码：`tests/test_loans.cpp` —— 8 组用例、**86 项断言**
+测试代码：`tests/test_loans.cpp` —— 10 组用例、**104 项断言**
 
 ## 运行方式
 
@@ -14,7 +14,7 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Iinclude \
 ./tests/test_loans.exe
 ```
 
-当前结果：编译 0 warning，`通过 86 项，失败 0 项`，退出码 0。
+当前结果：编译 0 warning，`通过 104 项，失败 0 项`，退出码 0。
 
 ## 用例表
 
@@ -46,3 +46,5 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Iinclude \
 | L-24 | 历史查询异常保留输出 | 器材 A99 / 编号 `a01` | `EquipmentNotFound` / `InvalidField`；`rows` 原内容不被清空 | 通过 |
 | L-25 | 存在但无历史 | A04 无任何借用记录 | `None`，`rows` 被覆盖为空 | 通过 |
 | L-26 | 编号边界与历史副本 | 16/17 位编号、连字符开头、数字开头、代号内部空格；修改返回的 `rows` 后再查 | 16 位、数字开头、带连字符可借出；17 位与连字符开头 `InvalidField`；历史为副本 | 通过 |
+| L-27 | 多器材交替借还与重复归还 | A01、A02 交错借还；A01 已归还后再归还；A01 归还后再借给 U05 | 重复归还返回 `NotBorrowed`，原归还日期不变；A01 两条历史按顺序、日期互不影响；A02 历史仍只有自己的一条；链表共 3 条 | 通过 |
+| L-28 | 历史借期重叠 | A01 借 12-01→12-10 后于 12-03 提前归还，再于 12-04 借出、12-05 归还 | 允许；两条已归还记录按顺序保留（P2-03 口径：只限制未归还记录最多一条） | 通过 |

@@ -105,7 +105,7 @@ struct ProjectData {
 
 ## 8. 测试映射
 
-测试代码为 [tests/test_loans.cpp](../../../tests/test_loans.cpp)，用例表为 [tests/cases-loans.md](../../../tests/cases-loans.md)，8 组用例共 86 项断言。
+测试代码为 [tests/test_loans.cpp](../../../tests/test_loans.cpp)，用例表为 [tests/cases-loans.md](../../../tests/cases-loans.md)，10 组用例共 104 项断言。
 
 | 用例编号 | 覆盖点 | 对应函数 |
 | --- | --- | --- |
@@ -116,3 +116,5 @@ struct ProjectData {
 | L-16 ~ L-21 | 归还成功、重复归还、从未借出、非法入参、归还早于借出、同日归还 | `returnEquipment` |
 | L-22 ~ L-25 | 归还后再借、历史过滤与顺序、失败保留输出、无历史返回空 | `getLoanHistory` |
 | L-26 | 编号长度与字符边界、历史返回副本 | `borrowEquipment`、`getLoanHistory` |
+| L-27 | 多器材交替借还、重复归还不改写原归还日期、历史顺序 | `borrowEquipment`、`returnEquipment`、`getLoanHistory` |
+| L-28 | 历史借期重叠（P2-03 口径：不按区间重叠拒绝） | `borrowEquipment`、`returnEquipment`、`getLoanHistory` |

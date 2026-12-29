@@ -4,6 +4,13 @@
 
 ## 2026-12-29
 
+### 借还模块 · @ElementaryEunectes · 借期重叠口径与用例补充（19:57，[b303c9e](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/b303c9e9c64f1885ddb73346e1bf8e7d9dda96fa)）
+
+补充 [M2 借还数据结构与接口说明](m2/loans-history.md)：Loan/LoanNode 结构、三个函数流程与错误码、状态判定、复杂度、测试覆盖；并回应 P2-03：数据格式只要求同一器材最多一条未归还记录，已归还记录的历史借期允许重叠（前一条应还日期较晚但提前归还后又借出是正常的补录路径）。`borrowEquipment` 只查未归还记录，加载只拒绝两条未归还记录；若以后要禁止重叠，需要在 storage 加载校验收紧并同步 `data-and-api.md`。
+
+[tests/test_loans.cpp](../tests/test_loans.cpp) 新增第 9 组（多器材交替借还、重复归还后原归还日期不变、历史顺序）与第 10 组（借期重叠），断言 86→104；[cases-loans.md](../tests/cases-loans.md) 补 L-27、L-28，M1 设计稿测试映射同步。
+
+
 ### rstqxq · 文件联调复测（17:11，基于 [522e0ec](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/522e0ecb2eed49d1ffab14d8ebdfa05ae42518f2)）
 
 **加载失败后再切换文件，未保存的修改还能保留吗？** [存储用例表](../tests/cases-storage.md) 的 L2 和 L5 分别检查错误文件和空台账。这次在同一进程中连续执行两步，检查第一次失败后程序是否仍记得未保存的修改。每次对照都用[原始样例](../data/storage/)的新副本。

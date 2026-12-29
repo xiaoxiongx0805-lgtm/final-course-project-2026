@@ -12,6 +12,7 @@
 | 联调时用哪个文件，怎么检查借还和逾期 | [样例数据](data/sample-v1.txt) · [完整流程演示](docs/m1/system-design/xiaoxiongxiong.md#完整流程演示) |
 | 新增源码、测试或开发日志时放在哪里 | [仓库目录与文件归属](docs/m1/data-and-api.md#仓库目录与文件归属) |
 | 器材台账模块的设计、数据结构与测试 | [M1 设计稿](docs/m1/system-design/XieShuLeaf.md) · [M2 数据结构说明](docs/m2/equipment-ledger.md) · [台账测试用例表](tests/cases-inventory.md) |
+| 借出、归还与历史查询的设计、数据结构与测试 | [M1 设计稿](docs/m1/system-design/ElementaryEunectes.md) · [M2 数据结构说明](docs/m2/loans-history.md) · [借还测试用例表](tests/cases-loans.md) |
 | 排序、分类统计与逾期筛选的设计和测试 | [M1 设计稿](docs/m1/system-design/una-dmeuY.md) · [统计测试用例表](tests/cases-reports.md) |
 | M3 菜单、保存与桌面流程怎么复测 | [M3 集成测试用例表](tests/cases-integration.md) · [功能截图](docs/m3/images/) · [菜单回归脚本](tests/test_console_menu.py) |
 | 谁负责哪个模块，各阶段要交什么 | [五人初步分工](#五人初步分工) · [开发里程碑](#开发里程碑) · [分工与贡献](docs/contributions.md) · [开发日志](docs/dev-log.md) |
@@ -102,7 +103,7 @@ python tests/test_storage_save.py build/equipment_loan.exe -v
 python tests/test_console_menu.py build/equipment_loan.exe -v
 ```
 
-当前结果：C++ 借还 86、台账 42、存储 30、统计 45、全流程 28，共 **231 项断言通过**；Python 四组 3+4+4+4=15 个用例中 14 个通过，存储保存组保留 1 个已有预期失败（固定暂存名问题，由 @rstqxq 回归复现，未改其模块）；新增菜单集成 4 个用例全部通过。桌面版隔离副本实际流程 **56 个检查点通过**。逐项步骤、预期和截图索引见 [M3 集成测试用例表](tests/cases-integration.md)。
+当前结果：C++ 借还 104、台账 42、存储 30、统计 49、全流程 28，共 **253 项断言通过**；Python 四组 3+4+4+4=15 个用例中 14 个通过，存储保存组保留 1 个已有预期失败（固定暂存名问题，由 @rstqxq 回归复现，未改其模块）；新增菜单集成 4 个用例全部通过。桌面版隔离副本实际流程 **56 个检查点通过**。逐项步骤、预期和截图索引见 [M3 集成测试用例表](tests/cases-integration.md)。
 
 ## 五人初步分工
 

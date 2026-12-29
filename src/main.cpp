@@ -4,6 +4,7 @@
 #include <ctime>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -195,7 +196,7 @@ void showEquipment(const ProjectData& data, const std::string& asOf) {
         filter = StatusFilter::Borrowed;
     } else if (choice == 4) {
         filter = StatusFilter::Overdue;
-    } else if (choice != 0 && choice != 1) {
+    } else if (choice != 1) {
         std::cout << "筛选序号无效" << std::endl;
         return;
     }
@@ -269,7 +270,7 @@ void showStatistics(const ProjectData& data, const std::string& asOf) {
 }
 
 void printMenu(void) {
-    std::cout << "\n===== 社团器材借还管理系统（控制台版）=====" << std::endl;
+    std::cout << "\n===== 社团器材借还与逾期管理系统（控制台版）=====" << std::endl;
     std::cout << " 1 加载数据文件        2 查看器材台账" << std::endl;
     std::cout << " 3 新增器材            4 修改器材" << std::endl;
     std::cout << " 5 删除器材            6 借出" << std::endl;
@@ -287,6 +288,7 @@ int main(int argc, char* argv[]) {
     SetConsoleCP(CP_UTF8);
 #endif
     ProjectData data;
+    bool dirty = false;
     const std::string defaultPath = "data/sample-v1.txt";
     std::string dataPath;
     std::string asOf = todayString();
@@ -311,7 +313,14 @@ int main(int argc, char* argv[]) {
             break;
         }
         if (choice == 0) {
-            break;
+            if (!dirty || prompt("有未保存的修改。输入 Y 放弃修改并退出，其他输入返回菜单（12 保存）：") == "Y") {
+                break;
+            }
+            continue;
+        }
+        if (dataPath.empty() && ((choice >= 3 && choice <= 7) || choice == 9)) {
+            std::cout << "请先用菜单 1 加载数据文件" << std::endl;
+            continue;
         }
         switch (choice) {
             case 1: {
@@ -320,11 +329,25 @@ int main(int argc, char* argv[]) {
                 if (path.empty()) {
                     path = current;
                 }
-                const Result loaded = loadData(path, data);
+                if (g_eof) {
+                    break;
+                }
+                // 先验证新文件。读失败或用户取消时，两条原链表都保留。
+                ProjectData candidate;
+                const Result loaded = loadData(path, candidate);
                 if (loaded.error != Error::None) {
                     std::cout << "加载失败：" << errorText(loaded.error, loaded.line)
                               << "（当前数据和保存路径保持不变）" << std::endl;
                 } else {
+                    if (dirty && prompt("有未保存的修改。输入 Y 放弃修改并加载，其他输入取消（12 保存）：") != "Y") {
+                        clear(candidate);
+                        std::cout << "已取消加载" << std::endl;
+                        break;
+                    }
+                    std::swap(data.equipmentHead, candidate.equipmentHead);
+                    std::swap(data.loanHead, candidate.loanHead);
+                    clear(candidate);
+                    dirty = false;
                     dataPath = path;
                     std::cout << "加载成功：器材 " << countEquipment(data) << " 件，借用记录 "
                               << countLoans(data) << " 条" << std::endl;
@@ -343,6 +366,9 @@ int main(int argc, char* argv[]) {
                     break;
                 }
                 const Result result = addEquipment(data, item);
+                if (result.error == Error::None) {
+                    dirty = true;
+                }
                 std::cout << (result.error == Error::None ? "新增成功"
                                                           : "新增失败：" + errorText(result.error, result.line))
                           << std::endl;
@@ -356,6 +382,9 @@ int main(int argc, char* argv[]) {
                     break;
                 }
                 const Result result = updateEquipment(data, id, name, category);
+                if (result.error == Error::None) {
+                    dirty = true;
+                }
                 std::cout << (result.error == Error::None ? "修改成功"
                                                           : "修改失败：" + errorText(result.error, result.line))
                           << std::endl;
@@ -367,6 +396,9 @@ int main(int argc, char* argv[]) {
                     break;
                 }
                 const Result result = removeEquipment(data, id);
+                if (result.error == Error::None) {
+                    dirty = true;
+                }
                 std::cout << (result.error == Error::None ? "删除成功"
                                                           : "删除失败：" + errorText(result.error, result.line))
                           << std::endl;
@@ -381,6 +413,9 @@ int main(int argc, char* argv[]) {
                     break;
                 }
                 const Result result = borrowEquipment(data, id, borrower, borrowedOn, dueOn);
+                if (result.error == Error::None) {
+                    dirty = true;
+                }
                 std::cout << (result.error == Error::None ? "借出成功"
                                                           : "借出失败：" + errorText(result.error, result.line))
                           << std::endl;
@@ -393,6 +428,9 @@ int main(int argc, char* argv[]) {
                     break;
                 }
                 const Result result = returnEquipment(data, id, returnedOn);
+                if (result.error == Error::None) {
+                    dirty = true;
+                }
                 std::cout << (result.error == Error::None ? "归还成功"
                                                           : "归还失败：" + errorText(result.error, result.line))
                           << std::endl;
@@ -420,6 +458,7 @@ int main(int argc, char* argv[]) {
                     sortKey = SortKey::Category;
                 }
                 sortEquipment(data, sortKey, order == 1 ? SortOrder::Ascending : SortOrder::Descending);
+                dirty = true;
                 std::cout << "排序完成" << std::endl;
                 break;
             }
@@ -445,6 +484,9 @@ int main(int argc, char* argv[]) {
                     break;
                 }
                 const Result result = saveData(dataPath, data);
+                if (result.error == Error::None) {
+                    dirty = false;
+                }
                 std::cout << (result.error == Error::None ? "保存成功：" + dataPath
                                                           : "保存失败：" + errorText(result.error, result.line))
                           << std::endl;

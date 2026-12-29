@@ -23,6 +23,7 @@
 #include <commdlg.h>
 #include <shellapi.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cwchar>
@@ -710,7 +711,7 @@ bool MainWindow::create(int nCmdShow) {
         return false;
     }
     asOf_ = dateOffset(0);
-    hwnd_ = CreateWindowExW(0, kMainClass, L"社团器材借还管理系统",
+    hwnd_ = CreateWindowExW(0, kMainClass, L"社团器材借还与逾期管理系统",
                             WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT,
                             px(1240), px(780), nullptr, nullptr, instance_, this);
     if (hwnd_ == nullptr) {
@@ -870,10 +871,13 @@ void MainWindow::layoutControls(int width, int height) {
     const int right = width - margin;
     const int saveWidth = px(104);
     const int openWidth = px(96);
-    MoveWindow(saveButton_, right - saveWidth, top, saveWidth, px(30), TRUE);
-    MoveWindow(openButton_, right - saveWidth - px(8) - openWidth, top, openWidth, px(30), TRUE);
+    // 日期右侧留出间距，空间不足时把文件操作移到下一行。
+    const int openX = right - saveWidth - px(8) - openWidth;
+    const int fileTop = openX < x + px(206) + px(8) ? top + px(38) : top;
+    MoveWindow(saveButton_, right - saveWidth, fileTop, saveWidth, px(30), TRUE);
+    MoveWindow(openButton_, openX, fileTop, openWidth, px(30), TRUE);
 
-    const int listTop = top + px(44);
+    const int listTop = fileTop + px(44);
     const int statusHeight = px(28);
     const int statusTop = height - px(10) - statusHeight;
     const int actionHeight = px(34);
@@ -881,17 +885,16 @@ void MainWindow::layoutControls(int width, int height) {
     MoveWindow(list_, margin, listTop, width - 2 * margin, actionTop - listTop, TRUE);
     RECT listClient = {};
     GetClientRect(list_, &listClient);
-    int columnsWidth = 0;
-    for (int i = 0; i < 5; ++i) {
-        columnsWidth += ListView_GetColumnWidth(list_, i);
+    // 只让末列填充余宽，窗口缩小时也要收回之前增加的宽度。
+    int remaining = listClient.right;
+    for (int i = 0; i < 4; ++i) {
+        remaining -= ListView_GetColumnWidth(list_, i);
     }
-    if (columnsWidth < listClient.right && ListView_GetColumnWidth(list_, 4) > 0) {
-        ListView_SetColumnWidth(list_, 4, ListView_GetColumnWidth(list_, 4) + listClient.right - columnsWidth);
-    }
+    ListView_SetColumnWidth(list_, 4, std::max(px(106), remaining));
     MoveWindow(statusLabel_, margin, statusTop, width - 2 * margin, statusHeight, TRUE);
 
-    const int buttonWidth = px(134);
     const int gap = px(10);
+    const int buttonWidth = std::min(px(134), (width - 2 * margin - 6 * gap) / 7);
     int actionX = margin;
     for (HWND button : {addButton_, editButton_, deleteButton_, borrowButton_, returnButton_, historyButton_, statsButton_}) {
         MoveWindow(button, actionX, actionTop, buttonWidth, actionHeight, TRUE);
@@ -900,7 +903,7 @@ void MainWindow::layoutControls(int width, int height) {
 }
 
 void MainWindow::updateTitle() {
-    std::wstring title = L"社团器材借还管理系统";
+    std::wstring title = L"社团器材借还与逾期管理系统";
     if (!dataPath_.empty()) {
         title += L" - " + std::filesystem::path(dataPath_).filename().wstring();
     } else {
@@ -1594,7 +1597,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int nCmdShow) {
 
     MainWindow window(instance, initialPath, fromArgument);
     if (!window.create(nCmdShow)) {
-        MessageBoxW(nullptr, L"无法创建主窗口。", L"社团器材借还管理系统", MB_OK | MB_ICONERROR);
+        MessageBoxW(nullptr, L"无法创建主窗口。", L"社团器材借还与逾期管理系统", MB_OK | MB_ICONERROR);
         return 1;
     }
     MSG msg = {};

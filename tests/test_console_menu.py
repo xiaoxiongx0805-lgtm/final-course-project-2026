@@ -36,6 +36,35 @@ class ConsoleMenuTest(unittest.TestCase):
         self.assertIn("共 4 件（查询日期 ", out)
         self.assertIn("筛选序号无效", self.menu("2\n9\n0\n"))
 
+    def test_filter_zero_is_not_all(self):
+        self.assertIn("筛选序号无效", self.menu("2\n0\n0\n"))
+
+    def test_cancel_exit_and_reload_then_save(self):
+        out = self.menu("3\nZ99\nLamp\nPhoto\n0\n\n1\n\nn\n12\n0\n")
+        self.assertEqual(out.count("有未保存的修改"), 2)
+        self.assertIn("已取消加载", out)
+        self.assertIn(b"Z99|Lamp|Photo", self.ledger.read_bytes())
+
+    def test_confirm_switch_and_exit(self):
+        other = self.root / "b.txt"
+        other.write_bytes(SAMPLE.read_bytes())
+        out = self.menu("3\nZ99\nLamp\nPhoto\n1\nb.txt\nY\n2\n1\nZ99\n9\n1\n2\n0\nY\n12\n")
+        self.assertEqual(out.count("有未保存的修改"), 2)
+        self.assertIn("未找到匹配器材", out)
+        self.assertNotIn("保存成功", out)
+        for path in (other, self.ledger):
+            self.assertEqual(path.read_bytes(), SAMPLE.read_bytes())
+
+    def test_failed_save_keeps_warning(self):
+        (self.root / "ledger.txt.tmp").mkdir()
+        out = self.menu("7\nA02\n2026-12-07\n12\n0\nY\n")
+        self.assertIn("保存失败", out)
+        self.assertIn("有未保存的修改", out)
+        self.assertEqual(self.ledger.read_bytes(), SAMPLE.read_bytes())
+
+    def test_no_edit_before_load(self):
+        self.assertIn("请先用菜单 1 加载", self.menu("3\n0\n", "missing.txt"))
+
     def test_query_date_validation_and_filter(self):
         out = self.menu("11\n2026-02-30\n11\n2026-12-06\n10\n2\n3\nA03\n2\n4\nA02\n0\n")
         self.assertRegex(out, r"日期不合法，仍使用 \d{4}-\d{2}-\d{2}")

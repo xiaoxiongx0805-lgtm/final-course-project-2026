@@ -4,6 +4,14 @@
 
 ## 2026-12-29
 
+### 16:21:40 · una-DmeuY · [6309f04](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/6309f0456bcf123c9174d83ef77cb25657b610be)
+
+test(reports): 分类统计先断言类别存在再核对数量
+
+补齐上一轮遗留的类别存在性检查：原测试用 `if (category == ...)` 包住三列数量断言，预期类别缺失时会少执行断言却仍以 0 退出。新增 `findCategory`，先断言投影、音频、摄影存在（12-05 统计先断言音频存在），再核对数量；断言从 45 项增至 49 项。负向验证：把统计夹具中的“摄影”临时改成 `Sports`，旧测试 44 项通过、0 失败，新测试在“统计结果包含摄影类别”处失败（47 项通过、1 项失败）；恢复夹具后 MSVC C++17 下 49 项全部通过。本项修复与复测由 DeepSeek Harness 协助完成。本次修复提交后，个人累计 6 次提交，覆盖 12-23、12-27、12-29 三个日期（后续文档提交另计）。
+
+涉及文件（节选）　test_reports.cpp
+
 ### 15:52:15 · xiaoxiongx0805-lgtm · [09eba67](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/09eba6775f97fc3923db99aca807c399145fc712)
 
 fix(m3): 修复窄窗口控件重叠和控制台未保存修改丢失，补充回归测试与桌面开发记录

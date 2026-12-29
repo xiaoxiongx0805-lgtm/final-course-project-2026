@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | @xiaoxiongx0805-lgtm | 主窗口与菜单、输入校验、模块集成 | M1 起草总体设计与演示流程，整理文件导航、数据与接口约定和样例（`3b20a00`、`ab22507` 等；部分文档由 Codex 协助）。M2 合入保存路径修复与回归（`3006941`）。M3 实现 Win32 桌面主窗口、菜单与输入校验，修复控制台空回车误退出并新增菜单回归并归档（`1867da6`、`2dbc0dd`、`2afc0e3`、`addd4d4`；DeepSeek Harness 协助）。 |
 | @XieShuLeaf | 器材台账模块设计、测试与构建支持 | `9087861` 为各构建目标添加 `/utf-8`，修复 MSVC 下中文源码编译问题；`afe4616` 扩充台账边界测试；`e6dd158` 整理[台账测试用例表](../tests/cases-inventory.md)；`57f167c` 补充[台账 M1 设计](m1/system-design/XieShuLeaf.md)与[M2 数据结构说明](m2/equipment-ledger.md)；`ee749fd`、`6f84ca0` 更新 README 和贡献记录。 |
-| @rstqxq | 文件加载与保存模块设计、样例与回归测试 | `b73304e` 增加有效、错误和空台账样例；`f65aced` 补充[读写调用图与模块设计](m1/system-design/rstqxq.md)；`dea80b0` 新增加载回归；`9a55763` 新增保存回归，并复现固定 `.tmp` 暂存名覆盖已有同名文件的问题。`c56685e` 补充[存储用例与失败重试记录](../tests/cases-storage.md)。相关提交说明注明 Codex 辅助编写与复测。 |
+| @rstqxq | 文件加载与保存模块设计、样例与回归测试 | `b73304e` 增加有效、错误和空台账样例；`f65aced` 补充[读写调用图与模块设计](m1/system-design/rstqxq.md)；`dea80b0` 新增加载回归；`9a55763` 新增保存回归，并复现固定 `.tmp` 暂存名覆盖已有同名文件的问题。`c56685e` 补充[存储用例与失败重试记录](../tests/cases-storage.md)。12 月 29 日对照 `593ca2e` 与 `522e0ec`，复核连续加载坏文件、取消或确认切换时的历史和写回目标，详见[文件联调记录](dev-log.md#2026-12-29)。Codex 辅助编写样例、测试及文档并执行复测。 |
 | @ElementaryEunectes | 借用记录单链表、借出归还与历史查询；补齐其余模块的初始实现 | `b14257d` 实现 `loans.cpp`、`common.cpp` 及借还测试；`cbbdbb8` 补齐 `inventory.cpp`、`storage.cpp`、`reports.cpp`、`main.cpp` 和对应初始测试；`69f2269` 补充[借还模块设计](m1/system-design/ElementaryEunectes.md)；`9556eac` 补充保存重载后的历史断言并修正用例表。 |
 | @una-DmeuY | 报表模块设计、测试扩充与文档 | `3a0b867`、`188316b` 补充[排序、统计与逾期筛选设计](m1/system-design/una-dmeuY.md)和日志；`3c2325f` 扩充查询、排序、统计边界测试；`299e657` 整理[统计测试用例表](../tests/cases-reports.md)并更新设计稿；`8da6c01` 更新导航与贡献记录；`6309f04` 完成 P2-02：分类统计测试先断言投影、音频、摄影类别存在再核对三列数量，断言 45→49 项，并用缺类别夹具验证旧测试仍会通过、新测试会失败。该设计稿与相关测试用例表注明由 AI 编程助手协助整理。 |
 

@@ -1,5 +1,7 @@
 # 测试用例表 —— M3 菜单、输入校验与桌面集成（@xiaoxiongx0805-lgtm）
 
+**2026-12-30 更新**　当前版本的最新结果见[验收记录](../docs/m3/acceptance.md)。下方保留 12 月 28 至 29 日原始记录。P-07、P-08 的旧行为已被[新版保存测试](cases-storage.md)取代。C-14 现占满全部候选暂存位置以模拟保存失败。新增 C-16 通过命令行和菜单分别打开带空格的中文路径，确认两份文件独立写回。
+
 被测：@xiaoxiongx0805-lgtm 负责的控制台入口 `src/main.cpp`、Win32 桌面入口 `src/gui_main.cpp`，以及它们对既有 `inventory`、`loans`、`reports`、`storage` 模块的调用集成。其他组员的业务实现与测试未被修改；下方原有保存回归只是复测。
 
 自动化脚本：[test_console_menu.py](test_console_menu.py)、[test_save_path.py](test_save_path.py)、[test_storage_load.py](test_storage_load.py)、[test_storage_save.py](test_storage_save.py)；五组 C++ 测试表见 [台账](cases-inventory.md)、[借还](cases-loans.md)、[查询排序统计](cases-reports.md)及 `tests/test_storage.cpp`、`tests/test_flow.cpp`。
@@ -37,7 +39,7 @@
 
 本轮桌面控件测量见[调试记录](../docs/m3/debug-cases.md)。下方桌面截图保留采集时的标题和布局。
 
-## 2. 原有保存相关回归（Python，只复测）
+## 2. 历史保存回归（修复前）
 
 以下三组测试为团队已有脚本，本次 M3 只运行并记录，不修改脚本与其被测存储实现。`test_save_path.py` 3 tests OK、`test_storage_load.py` 4 tests OK、`test_storage_save.py` 3 项通过 + 1 项预期的已知缺陷（unittest 报 `OK (expected failures=1)`）。
 
@@ -82,7 +84,7 @@
 | G-22 | 有历史禁止删除 | 选中 A02 删除并确认 | 弹出“删除失败：该器材有借用记录，不能删除。”；仍 3 行；截图 09；通过 |
 | G-23 | 删除场景退出 | 未保存状态下关闭并选择放弃 | 正常退出码 0；通过 |
 
-## 4. 原有五组 C++ 自动化测试
+## 4. 2026-12-28 五组 C++ 自动化测试
 
 Windows g++ 16.2.0 C++17 编译运行结果：
 

@@ -1,17 +1,35 @@
-# 全员开发日志｜审阅稿
+# 全员开发日志
 
 按 Git 作者时间（北京时间）倒序排列。新记录放在下方第一条之前，同日沿用日期标题。四条 Codex 署名提交单列于文末。
 
+## 2026-12-30
+
+### 组长组织 M3 验收 · xiaoxiongx0805-lgtm
+
+从下方修复提交导出干净源码，在独立目录用 CMake、Ninja 和 MinGW 重新构建。CTest 的 10 组测试全部通过。另用仓库外的控制台 EXE 运行 25 个 Python 用例，打开桌面 EXE 核对样例与分类统计。详见[验收记录](m3/acceptance.md)。
+
+### 16:15:00 · xiaoxiongx0805-lgtm · [b14605a](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/b14605a4b5b377c87f33caffcb0c1c44f49f2c83)
+
+修复保存同名文件冲突、关闭错误漏检和字符校验，补充中文路径及窗口回归。
+
+旧版会截断已有的 A.txt.tmp。改为在目标文件旁独占创建暂存目录，遇到已占用的名称就跳过。写入、刷新并关闭后才检查流状态，失败时不替换原件。旧测试用预建同名目录模拟失败，修复后该目录应受到保护，因此改用占满 64 个候选位置触发失败。另在一次性副本中模拟关闭后流出错，核对原件、暂存清理和未保存提醒。
+
+补充 UTF-8 解码与 C1 控制字符检查，控制台使用宽字符命令行和 UTF-8 路径。主窗口初始尺寸参考桌面工作区。新增隐藏窗口测试，检查两组 DPI 参数下的控件边界、相交情况、加载和搜索。组长指定修复范围，Codex 辅助修改了存储、字段校验、入口代码、测试及构建配置。
+
 ## 2026-12-29
 
-### 借还模块 · @ElementaryEunectes · 借期重叠口径与用例补充（19:57，[b303c9e](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/b303c9e9c64f1885ddb73346e1bf8e7d9dda96fa)）
+### 20:58:36 · ElementaryEunectes · [bcb77d3](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/bcb77d3bd7b803cbffca69b8e6f1a57ca35759a9)
 
 补充 [M2 借还数据结构与接口说明](m2/loans-history.md)：Loan/LoanNode 结构、三个函数流程与错误码、状态判定、复杂度、测试覆盖；并回应 P2-03：数据格式只要求同一器材最多一条未归还记录，已归还记录的历史借期允许重叠（前一条应还日期较晚但提前归还后又借出是正常的补录路径）。`borrowEquipment` 只查未归还记录，加载只拒绝两条未归还记录；若以后要禁止重叠，需要在 storage 加载校验收紧并同步 `data-and-api.md`。
+
+### 19:57:43 · ElementaryEunectes · [b303c9e](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/b303c9e9c64f1885ddb73346e1bf8e7d9dda96fa)
 
 [tests/test_loans.cpp](../tests/test_loans.cpp) 新增第 9 组（多器材交替借还、重复归还后原归还日期不变、历史顺序）与第 10 组（借期重叠），断言 86→104；[cases-loans.md](../tests/cases-loans.md) 补 L-27、L-28，M1 设计稿测试映射同步。
 
 
-### rstqxq · 文件联调复测（17:11，基于 [522e0ec](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/522e0ecb2eed49d1ffab14d8ebdfa05ae42518f2)）
+### 17:12:38 · rstqxq · [6162e57](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/6162e5759e6ff9622282c996560afea35f1e7d74)
+
+文件联调复测（基于 [522e0ec](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/522e0ecb2eed49d1ffab14d8ebdfa05ae42518f2)）
 
 **加载失败后再切换文件，未保存的修改还能保留吗？** [存储用例表](../tests/cases-storage.md) 的 L2 和 L5 分别检查错误文件和空台账。这次在同一进程中连续执行两步，检查第一次失败后程序是否仍记得未保存的修改。每次对照都用[原始样例](../data/storage/)的新副本。
 
@@ -30,7 +48,11 @@
 
 **仍待处理**　新版在 64 字节写入限制下保留了原文件。移开冲突目录后，同一进程可重试保存。关闭阶段单独失败尚未验证。非法 UTF-8 字节和 C1 控制字符仍可写回，两条已归还历史的借期可重叠，是否限制重叠仍待小组确认。
 
-Codex 协助执行复测、比对输出和整理记录。本次仅补充文件模块的验证与文档，保留小组原有存储实现和菜单修复的归属。文末提交统计以 `09eba67` 为截止版本，后续记录见 [rstqxq 的提交历史](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commits?author=rstqxq)。
+Codex 协助执行复测、比对输出和整理记录。本次仅补充文件模块的验证与文档，保留小组原有存储实现和菜单修复的归属。
+
+### 16:24:26 · una-DmeuY · [522e0ec](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/522e0ecb2eed49d1ffab14d8ebdfa05ae42518f2)
+
+更新统计测试用例表、设计稿与贡献表，记录分类存在性检查。
 
 ### 16:21:40 · una-DmeuY · [6309f04](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/6309f0456bcf123c9174d83ef77cb25657b610be)
 
@@ -39,6 +61,10 @@ test(reports): 分类统计先断言类别存在再核对数量
 补齐上一轮遗留的类别存在性检查：原测试用 `if (category == ...)` 包住三列数量断言，预期类别缺失时会少执行断言却仍以 0 退出。新增 `findCategory`，先断言投影、音频、摄影存在（12-05 统计先断言音频存在），再核对数量；断言从 45 项增至 49 项。负向验证：把统计夹具中的“摄影”临时改成 `Sports`，旧测试 44 项通过、0 失败，新测试在“统计结果包含摄影类别”处失败（47 项通过、1 项失败）；恢复夹具后 MSVC C++17 下 49 项全部通过。本项修复与复测由 DeepSeek Harness 协助完成。本次修复提交后，个人累计 6 次提交，覆盖 12-23、12-27、12-29 三个日期（后续文档提交另计）。
 
 涉及文件（节选）　test_reports.cpp
+
+### 16:15:08 · xiaoxiongx0805-lgtm · [2f1fef9](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/2f1fef96ae0c8841fff0e01715f50a9867ab84c8)
+
+重新排版日志内容，按北京时间倒序排列，单列 Codex 署名提交。
 
 ### 15:52:15 · xiaoxiongx0805-lgtm · [09eba67](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/commit/09eba6775f97fc3923db99aca807c399145fc712)
 
@@ -400,21 +426,17 @@ Initial commit
 
 ## 提交统计与复测说明
 
-2026 年 12 月 29 日 · 主分支 09eba67 · 按作者时间换算为北京时间。由 Codex 根据提交差异、测试和既有日志整理，供五人核对。下表统计非合并记录，文件移动、导航调整等是否有独立意义需结合实际修改判断。
+截至验收代码 `b14605a`，按作者时间换算为北京时间，合并同一成员的两个 Git 署名。以下统计不含本次验收文档提交。
 
-|账号|记录数|日期数|日期|
+|账号|非合并记录数|日期数|日期|
 |---|---:|---:|---|
-|xiaoxiongx0805-lgtm|28|7|12-07、12-22、12-23、12-24、12-27、12-28、12-29|
+|xiaoxiongx0805-lgtm|30|8|12-07、12-22、12-23、12-24、12-27、12-28、12-29、12-30|
 |XieShuLeaf|6|3|12-24、12-25、12-26|
-|rstqxq|5|3|12-27、12-28、12-29|
-|ElementaryEunectes|4|2|12-23、12-28|
-|una-DmeuY|5|2|12-23、12-27|
+|rstqxq|6|3|12-27、12-28、12-29|
+|ElementaryEunectes|6|3|12-23、12-28、12-29|
+|una-DmeuY|7|3|12-23、12-27、12-29|
 
-课程要求每人至少 6 次有意义提交，跨至少 3 天。按当前数量，rstqxq 还差 1 次，ElementaryEunectes 还差 2 次且需增加日期，una-DmeuY 还差 1 次且需增加日期。整理日志不会增加个人提交。
-
-本轮 Windows 对照结果为 C++ 231 项断言通过，Python 19 项通过、1 项预期失败。桌面测量使用模拟布局参数。各人需要核实手写范围、AI 辅助过程和本人实际运行环境。
-
-[仓库开发日志](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/blob/09eba67/docs/dev-log.md) · [调试记录](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/blob/09eba67/docs/m3/debug-cases.md) · [存储测试](https://github.com/xiaoxiongx0805-lgtm/final-course-project-2026/blob/09eba67/tests/cases-storage.md)
+五人共 55 条，另有 4 条 Codex 署名记录和 1 条合并记录。五人的数量和日期均达到最低要求，每次提交的实质内容仍需结合差异与讲解核对。历史条目保留当时的测试结果，最终数据见[验收记录](m3/acceptance.md)。
 
 ## 附录 · Codex 署名提交
 

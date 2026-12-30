@@ -248,15 +248,32 @@ Result loadData(const std::filesystem::path& path, ProjectData& data) {
  * 任一步失败都保留原数据文件并返回 FileWriteFailed */
 Result saveData(const std::filesystem::path& path, const ProjectData& data) {
     Result result;
-    std::filesystem::path temp = path;
-    temp += ".tmp";
-
-    {
-        std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-        if (!out.is_open()) {
-            result.error = Error::FileWriteFailed;
-            return result;
+    namespace fs = std::filesystem;
+    // C++17 的 ofstream 不能独占创建文件。先独占创建同一文件系统上的目录，
+    // 碰到已有目录或文件就换名，绝不打开或清理别人的暂存内容。
+    fs::path stage;
+    std::error_code ec;
+    for (int i = 0; i < 64; ++i) {
+        const auto candidate = path.parent_path() / (".equipment-stage-" + std::to_string(i));
+        if (candidate == path) {
+            continue;
         }
+        if (fs::create_directory(candidate, ec)) {
+            stage = candidate;
+            break;
+        }
+        if (ec && ec != std::errc::file_exists) {
+            break;
+        }
+    }
+    if (stage.empty()) {
+        result.error = Error::FileWriteFailed;
+        return result;
+    }
+
+    const auto temp = stage / "ledger.tmp";
+    std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+    if (out.is_open()) {
         out << kVersionLine << '\n';
         out << kEquipmentSection << '\n';
         for (const EquipmentNode* node = data.equipmentHead; node != nullptr; node = node->next) {
@@ -269,22 +286,15 @@ Result saveData(const std::filesystem::path& path, const ProjectData& data) {
                 << node->value.returnedOn << '\n';
         }
         out.flush();
-        const bool ok = out.good();
         out.close();
-        if (!ok) {
-            std::error_code ec;
-            std::filesystem::remove(temp, ec);
-            result.error = Error::FileWriteFailed;
-            return result;
-        }
     }
 
-    if (!replaceFile(temp, path)) {
-        std::error_code ec;
-        std::filesystem::remove(temp, ec);
+    // close 也可能报告延迟写入错误。失败时不得替换原件。
+    if (!out || !replaceFile(temp, path)) {
         result.error = Error::FileWriteFailed;
-        return result;
+        fs::remove(temp, ec);
     }
+    fs::remove(stage, ec);
     return result;
 }
 

@@ -711,9 +711,15 @@ bool MainWindow::create(int nCmdShow) {
         return false;
     }
     asOf_ = dateOffset(0);
+    // 缩放较高或笔记本屏幕较矮时，初始窗口不要遮住底部操作区。
+    RECT work = {};
+    const bool hasWorkArea = SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0) != FALSE;
+    const int width = hasWorkArea ? std::min<int>(px(1240), work.right - work.left) : px(1240);
+    const int height = hasWorkArea ? std::min<int>(px(780), work.bottom - work.top) : px(780);
     hwnd_ = CreateWindowExW(0, kMainClass, L"社团器材借还与逾期管理系统",
-                            WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT,
-                            px(1240), px(780), nullptr, nullptr, instance_, this);
+                            WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, hasWorkArea ? work.left + (work.right - work.left - width) / 2 : CW_USEDEFAULT,
+                            hasWorkArea ? work.top + (work.bottom - work.top - height) / 2 : CW_USEDEFAULT,
+                            width, height, nullptr, nullptr, instance_, this);
     if (hwnd_ == nullptr) {
         return false;
     }

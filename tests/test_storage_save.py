@@ -55,28 +55,41 @@ class SaveTest(unittest.TestCase):
         self.assertEqual(self.ledger.read_bytes(), self.valid)
         self.assertIn("未归还", self.menu("8\nK01\n"))
 
-    def test_staging_directory_blocks_write(self):
-        # 利用当前实现的固定暂存路径制造写入失败，无需改变文件权限。
+    def test_existing_tmp_directory_survives(self):
         self.staging.mkdir()
         marker = self.staging / "keep.txt"
         marker.write_bytes(b"keep")
+        self.assertIn("保存成功", self.menu(RETURN + "12\n"))
+        self.assertEqual(marker.read_bytes(), b"keep")
+        self.assertIn("2024-03-03", self.menu("8\nK01\n"))
+
+    def test_existing_tmp_file_should_survive(self):
+        self.staging.write_bytes(b"keep")
+        self.assertIn("保存成功", self.menu(RETURN + "12\n"))
+        self.assertEqual(self.staging.read_bytes(), b"keep")
+        self.assertEqual(self.ledger.read_bytes(), self.valid[:-1] + b"2024-03-03\n")
+
+    def test_occupied_slots_are_skipped(self):
+        occupied = self.root / ".equipment-stage-0"
+        occupied.mkdir()
+        (occupied / "ledger.tmp").write_bytes(b"keep")
+        other = self.root / ".equipment-stage-1"
+        other.write_bytes(b"keep")
+        before = set(self.root.iterdir())
+        self.assertIn("保存成功", self.menu(RETURN + "12\n"))
+        self.assertEqual((occupied / "ledger.tmp").read_bytes(), b"keep")
+        self.assertEqual(other.read_bytes(), b"keep")
+        self.assertEqual(set(self.root.iterdir()), before)
+
+    def test_no_free_slot_preserves_disk_and_memory(self):
+        for i in range(64):
+            (self.root / f".equipment-stage-{i}").mkdir()
         out = self.menu(RETURN + "12\n8\nK01\n")
-        self.assertIn("归还成功", out)
         self.assertIn("保存失败", out)
-        self.assertNotIn("保存成功", out)
         self.assertRegex(out, r"U02\s+2024-03-01\s+2024-03-02\s+2024-03-03")
         self.assertEqual(self.ledger.read_bytes(), self.valid)
-        self.assertEqual(marker.read_bytes(), b"keep")
         self.assertIn("未归还", self.menu("8\nK01\n"))
-
-    @unittest.expectedFailure
-    def test_existing_tmp_file_should_survive(self):
-        # 固定路径会截断已有的 .tmp 文件，随后将它改名移走。
-        # 实现保护后移除 expectedFailure，并复核上面的失败触发方式。
-        self.staging.write_bytes(b"keep")
-        self.menu(RETURN + "12\n")
-        self.assertTrue(self.staging.is_file(), "已有 A.txt.tmp 被移走")
-        self.assertEqual(self.staging.read_bytes(), b"keep")
+        self.assertEqual(len(list(self.root.glob(".equipment-stage-*"))), 64)
 
 
 if __name__ == "__main__":

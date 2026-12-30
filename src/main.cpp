@@ -12,6 +12,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <shellapi.h>
 #endif
 
 using namespace equipment;
@@ -294,11 +295,21 @@ int main(int argc, char* argv[]) {
     std::string asOf = todayString();
 
     if (argc > 1) {
-        const Result loaded = loadData(argv[1], data);
+        std::string initialPath = argv[1];
+#ifdef _WIN32
+        // 窄字符 argv 受系统代码页影响，中文路径从宽字符命令行读取。
+        int count = 0;
+        LPWSTR* args = CommandLineToArgvW(GetCommandLineW(), &count);
+        if (args && count > 1) {
+            initialPath = std::filesystem::path(args[1]).u8string();
+        }
+        LocalFree(args);
+#endif
+        const Result loaded = loadData(std::filesystem::u8path(initialPath), data);
         if (loaded.error != Error::None) {
             std::cout << "加载失败：" << errorText(loaded.error, loaded.line) << std::endl;
         } else {
-            dataPath = argv[1];
+            dataPath = initialPath;
             std::cout << "已加载 " << dataPath << "：器材 " << countEquipment(data)
                       << " 件，借用记录 " << countLoans(data) << " 条" << std::endl;
         }
@@ -332,9 +343,18 @@ int main(int argc, char* argv[]) {
                 if (g_eof) {
                     break;
                 }
+                bool invalidPath = path.find('\0') != std::string::npos;
+#ifdef _WIN32
+                invalidPath = invalidPath || MultiByteToWideChar(
+                    CP_UTF8, MB_ERR_INVALID_CHARS, path.c_str(), -1, nullptr, 0) == 0;
+#endif
+                if (invalidPath) {
+                    std::cout << "数据文件路径无效" << std::endl;
+                    break;
+                }
                 // 先验证新文件。读失败或用户取消时，两条原链表都保留。
                 ProjectData candidate;
-                const Result loaded = loadData(path, candidate);
+                const Result loaded = loadData(std::filesystem::u8path(path), candidate);
                 if (loaded.error != Error::None) {
                     std::cout << "加载失败：" << errorText(loaded.error, loaded.line)
                               << "（当前数据和保存路径保持不变）" << std::endl;
@@ -483,7 +503,7 @@ int main(int argc, char* argv[]) {
                     std::cout << "尚未加载数据文件，请先用菜单 1 加载后再保存" << std::endl;
                     break;
                 }
-                const Result result = saveData(dataPath, data);
+                const Result result = saveData(std::filesystem::u8path(dataPath), data);
                 if (result.error == Error::None) {
                     dirty = false;
                 }

@@ -39,7 +39,10 @@ static void fillSample(ProjectData& d) {
 int main() {
     std::cout << "===== 文件加载与保存单元测试 =====" << std::endl;
     const std::filesystem::path dir = "tests/tmp_storage";
-    std::filesystem::create_directories(dir);
+    if (!std::filesystem::create_directory(dir)) {
+        std::cerr << "测试目录已存在，拒绝覆盖：" << dir << std::endl;
+        return 1;
+    }
 
     std::cout << "\n[1] 保存格式与往返" << std::endl;
     ProjectData d;
@@ -51,7 +54,13 @@ int main() {
         "EQUIPMENT_LOAN_V1\n[EQUIPMENT]\nA01|便携投影仪|投影\nA02|无线麦克风|音频\n"
         "[LOANS]\nA01|U01|2026-12-01|2026-12-05|\nA02|U02|2026-12-01|2026-12-05|2026-12-04\n";
     check(readAll(out) == expected, "保存内容与格式 v1 一致（LF、无 BOM、未归还行末保留竖线）");
-    check(!std::filesystem::exists(out.string() + ".tmp"), "临时文件已清理");
+    check(!std::filesystem::exists(dir / ".equipment-stage-0"), "保存成功后暂存目录已清理");
+    const auto targetDir = dir / "cannot-replace";
+    std::filesystem::create_directory(targetDir);
+    check(saveData(targetDir, d).error == Error::FileWriteFailed
+          && std::filesystem::is_directory(targetDir)
+          && !std::filesystem::exists(dir / ".equipment-stage-0"),
+          "替换失败时保留原目录并清理本次暂存内容");
     ProjectData back;
     r = loadData(out, back);
     check(r.error == Error::None && eqCount(back) == 2 && loanCount(back) == 2, "重新加载成功");

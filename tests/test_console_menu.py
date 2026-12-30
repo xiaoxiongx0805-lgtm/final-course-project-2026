@@ -56,11 +56,24 @@ class ConsoleMenuTest(unittest.TestCase):
             self.assertEqual(path.read_bytes(), SAMPLE.read_bytes())
 
     def test_failed_save_keeps_warning(self):
-        (self.root / "ledger.txt.tmp").mkdir()
+        # 占用全部候选目录，稳定模拟无法创建暂存位置。
+        for i in range(64):
+            (self.root / f".equipment-stage-{i}").mkdir()
         out = self.menu("7\nA02\n2026-12-07\n12\n0\nY\n")
         self.assertIn("保存失败", out)
         self.assertIn("有未保存的修改", out)
         self.assertEqual(self.ledger.read_bytes(), SAMPLE.read_bytes())
+
+    def test_unicode_paths(self):
+        a = self.root / "台账 甲.txt"
+        b = self.root / "台账 乙.txt"
+        a.write_bytes(SAMPLE.read_bytes())
+        b.write_bytes(SAMPLE.read_bytes())
+        out = self.menu("3\nZ99\n灯\n摄影\n12\n1\n台账 乙.txt\n3\nZ98\n灯\n摄影\n12\n0\n", a.name)
+        self.assertEqual(out.count("保存成功"), 2)
+        self.assertIn(b"Z99|", a.read_bytes())
+        self.assertNotIn(b"Z99|", b.read_bytes())
+        self.assertIn(b"Z98|", b.read_bytes())
 
     def test_no_edit_before_load(self):
         self.assertIn("请先用菜单 1 加载", self.menu("3\n0\n", "missing.txt"))

@@ -23,6 +23,7 @@ else()
 endif()
 
 if (WIN32)
+    target_link_libraries(equipment_loan PRIVATE shell32)
     add_executable(equipment_loan_gui WIN32
         src/gui_main.cpp
         ${CORE_LIB_SOURCES}
@@ -47,3 +48,22 @@ foreach(t loans inventory storage reports flow)
     endif()
     add_test(NAME ${t} COMMAND test_${t} WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endforeach()
+
+if (WIN32)
+    add_executable(test_gui_layout tests/test_gui_layout.cpp
+        ${CORE_LIB_SOURCES} src/gui.rc)
+    target_include_directories(test_gui_layout PRIVATE include src)
+    target_link_libraries(test_gui_layout PRIVATE comctl32 comdlg32 shell32 ole32 uuid gdi32)
+    if (MSVC)
+        target_compile_options(test_gui_layout PRIVATE /utf-8)
+    endif()
+    add_test(NAME gui_layout COMMAND test_gui_layout WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+endif()
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if (Python3_Interpreter_FOUND)
+    foreach(t console_menu save_path storage_load storage_save)
+        add_test(NAME ${t} COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_SOURCE_DIR}/tests/test_${t}.py" $<TARGET_FILE:equipment_loan>)
+    endforeach()
+endif()

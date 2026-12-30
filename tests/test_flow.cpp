@@ -48,6 +48,11 @@ int main() {
     check(ids(rows) == "A04", "11. 样例中已归还的 A04 仍在库");
 
     const std::filesystem::path saved = "tests/tmp_flow_saved.txt";
+    if (std::filesystem::exists(saved)) {
+        std::cerr << "测试文件已存在，拒绝覆盖：" << saved << std::endl;
+        clear(data);
+        return 1;
+    }
     r = saveData(saved, data);
     check(r.error == Error::None, "12. 保存数据");
 

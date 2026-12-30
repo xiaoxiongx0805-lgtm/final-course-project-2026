@@ -42,6 +42,19 @@ class LoadTest(unittest.TestCase):
         self.assertEqual(self.a.read_bytes(), self.valid.replace(old, b"K02|Lamp|Photo"))
         self.assertEqual(self.b.read_bytes(), candidate)
 
+    def test_invalid_utf8_and_controls(self):
+        for name in (b"\xff", b"\x80", b"\xc0\xaf", b"\xe0\x80\x80",
+                     b"\xe4\xb8", b"\xed\xa0\x80", b"\xf4\x90\x80\x80",
+                     b"\xf0\x80\x80\x80", b"\xc2\x80", b"\xc2\x85", b"\xc2\x9f"):
+            with self.subTest(name=name):
+                self.check_rejected(self.valid.replace(b"U02", name), 7)
+
+    def test_valid_multibyte_round_trip(self):
+        candidate = self.valid.replace(b"U02", "社员𠮷é".encode())
+        self.b.write_bytes(candidate)
+        self.assertIn("保存成功：B.txt", self.menu("1\nB.txt\n12\n"))
+        self.assertEqual(self.b.read_bytes(), candidate)
+
     def test_missing_last_column(self):
         bad = (SAMPLES / "bad.txt").read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(bad, self.valid[:-2] + b"\n")

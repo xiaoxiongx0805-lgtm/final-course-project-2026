@@ -33,11 +33,35 @@ inline bool isValidEquipmentId(const std::string& id) {
     return true;
 }
 
-/* 字段内不得含竖线、Tab、换行、回车或其他控制字符 */
+/* 按 UTF-8 解码。拒绝截断、过长编码、代理项和超出 Unicode 范围的值。 */
 inline bool hasForbiddenChar(const std::string& value) {
-    for (std::size_t i = 0; i < value.size(); ++i) {
-        const unsigned char c = static_cast<unsigned char>(value[i]);
-        if (c == '|' || c < 0x20 || c == 0x7F) {
+    std::size_t i = 0;
+    while (i < value.size()) {
+        const unsigned char first = value[i++];
+        if (first < 0x80) {
+            if (first == '|' || first < 0x20 || first == 0x7f) {
+                return true;
+            }
+            continue;
+        }
+        if (first < 0xc2 || first > 0xf4) {
+            return true;
+        }
+        const int count = first < 0xe0 ? 1 : (first < 0xf0 ? 2 : 3);
+        unsigned int code = first & (0x3f >> count);
+        for (int k = 0; k < count; ++k) {
+            if (i == value.size()) {
+                return true;
+            }
+            const unsigned char next = value[i++];
+            if ((next & 0xc0) != 0x80) {
+                return true;
+            }
+            code = (code << 6) | (next & 0x3f);
+        }
+        if (code <= 0x9f || (count == 2 && code < 0x800)
+            || (count == 3 && code < 0x10000)
+            || (code >= 0xd800 && code <= 0xdfff) || code > 0x10ffff) {
             return true;
         }
     }
